@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script>
+/* 助手界面守卫：必须是助手会话，且未超过 24 小时 */
+(function () {
+  try {
+    var tk = localStorage.getItem('my_web_token');
+    var entry = localStorage.getItem('my_entry') || '';
+    var exp = Number(localStorage.getItem('my_assist_exp') || 0);
+    if (!tk || tk === 'undefined' || tk === 'null' || entry !== 'assist' || exp <= Date.now()) {
+      localStorage.removeItem('my_web_token');
+      localStorage.removeItem('my_name');
+      localStorage.removeItem('my_assist_exp');
+      location.replace('login.html?mode=assist');
+    }
+  } catch (e) { location.replace('login.html?mode=assist'); }
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sonder">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="./icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="./icon-167.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+<link rel="manifest" href="./manifest.json">
+<title>Sonder · 助手</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI", sans-serif; }
+  body {
+    min-height: 100vh; background: #000; color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 22px; padding: calc(env(safe-area-inset-top) + 28px) 24px calc(env(safe-area-inset-bottom) + 28px);
+  }
+  .sonder-title {
+    font-family: system-ui, -apple-system, "SF Pro Display", sans-serif;
+    font-weight: 800; font-size: clamp(24px, 6.6vw, 42px); letter-spacing: .06em;
+    text-align: center; white-space: nowrap;
+    background-image: linear-gradient(90deg, #ff7a18, #ff2ea8, #b14bff);
+    background-size: 320% 100%; -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: #ff7a18;
+    filter: drop-shadow(0 0 8px rgba(255,122,24,.5)) drop-shadow(0 0 22px rgba(255,46,168,.4));
+    animation: sonderFlow 6s ease infinite;
+  }
+  @keyframes sonderFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .panel {
+    width: 100%; max-width: 340px; padding: 26px 20px 20px;
+    background: linear-gradient(180deg, rgba(23,17,20,.94), rgba(9,6,8,.96));
+    border: 1px solid rgba(255,90,60,.16); border-radius: 18px;
+    display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center;
+  }
+  .panel h2 { font-size: 17px; font-weight: 700; letter-spacing: .5px; }
+  .panel .ph {
+    width: 100%; min-height: 120px; display: flex; align-items: center; justify-content: center;
+    border: 1px dashed rgba(255,255,255,.14); border-radius: 12px;
+    color: #5c6572; font-size: 13px; letter-spacing: .5px;
+  }
+  .meta { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 2px; }
+  .row { display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; color: #93a2b5; }
+  .row b { color: #fff; font-size: 13.5px; font-weight: 600; }
+  .row b.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .row b.warn { color: #ffb347; }
+  .row b.ok { color: #3ddc97; }
+  button.out {
+    width: 100%; margin-top: 6px; padding: 13px; border-radius: 12px;
+    background: rgba(255,69,58,.14); border: 1px solid rgba(255,69,58,.4);
+    color: #ff7d78; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  button.out:active { background: rgba(255,69,58,.24); }
+  .foot { font-size: 11px; color: rgba(255,255,255,.26); letter-spacing: .5px; }
+</style>
+</head>
+<body>
+  <h1 class="sonder-title" id="brand">·SӨNDER·</h1>
+
+  <div class="panel">
+    <h2 id="title">助手界面</h2>
+    <div class="ph" id="ph">界面建设中</div>
+    <div class="meta">
+      <div class="row"><span id="lblUser">账号</span><b id="valUser">—</b></div>
+      <div class="row"><span id="lblLeft">本次登录剩余</span><b id="valLeft" class="mono">—</b></div>
+    </div>
+    <button class="out" id="btnOut" type="button">退出登录</button>
+  </div>
+
+  <div class="foot" id="foot">Concept: EliceWoo · Produced by: No Candy Magic</div>
+
+<script>
+  (function () {
+    var k = 'Sonder2026';
+    var dec = function (s) {
+      var b = atob(s), r = '';
+      for (var i = 0; i < b.length; i++) r += String.fromCharCode(b.charCodeAt(i) ^ k.charCodeAt(i % k.length));
+      return r;
+    };
+    window.API_BASE = dec('OxsaFBZIHR9cWTAOAAAcXwMAVQU6XAVQSx9TX0hffQYBSwQCWw==');
+  })();
+
+  var TOKEN_KEY = 'my_web_token';
+  var NAME_KEY = 'my_name';
+  var EXP_KEY = 'my_assist_exp';
+  var CFG_KEY = 'lockscreen_v13_final';
+
+  var lang = 'zh';
+  try {
+    var cfg = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+    if (cfg && cfg.appLang === 'en') lang = 'en';
+  } catch (e) {}
+
+  var T = {
+    zh: { title: '助手界面', ph: '界面建设中', user: '账号', left: '本次登录剩余', out: '退出登录', soon: '即将到期' },
+    en: { title: 'Assistant', ph: 'Coming soon', user: 'Account', left: 'Session left', out: 'Sign Out', soon: 'expiring' }
+  };
+  var d = T[lang];
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.getElementById('title').textContent = d.title;
+  document.getElementById('ph').textContent = d.ph;
+  document.getElementById('lblUser').textContent = d.user;
+  document.getElementById('lblLeft').textContent = d.left;
+  document.getElementById('btnOut').textContent = d.out;
+  document.getElementById('valUser').textContent = (function () {
+    try { return localStorage.getItem(NAME_KEY) || '—'; } catch (e) { return '—'; }
+  })();
+
+  function expAt() {
+    try { return Number(localStorage.getItem(EXP_KEY) || 0); } catch (e) { return 0; }
+  }
+
+  function clearAndBack() {
+    try {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(NAME_KEY);
+      localStorage.removeItem(EXP_KEY);
+    } catch (e) {}
+    location.replace('login.html?mode=assist');
+  }
+
+  var elLeft = document.getElementById('valLeft');
+  var timer = null;
+
+  function tick() {
+    var left = expAt() - Date.now();
+    if (left <= 0) {
+      if (timer) clearInterval(timer);
+      clearAndBack();
+      return;
+    }
+    var s = Math.floor(left / 1000);
+    var h = Math.floor(s / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var sec = s % 60;
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    elLeft.textContent = pad(h) + ':' + pad(m) + ':' + pad(sec);
+    elLeft.className = 'mono ' + (left < 3600 * 1000 ? 'warn' : 'ok');
+  }
+
+  tick();
+  timer = setInterval(tick, 1000);
+
+  document.getElementById('btnOut').addEventListener('click', function () {
+    if (confirm(lang === 'en' ? 'Sign out of the Assistant view?' : '退出助手界面？需要重新登录。')) clearAndBack();
+  });
+
+  /* 凭证若已在服务器侧失效，直接退回登录页 */
+  (function verify() {
+    var tk = '';
+    try { tk = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+    if (!tk) { clearAndBack(); return; }
+    var headers = /^sk-/i.test(tk) ? { 'x-api-key': tk, 'Authorization': tk } : { 'Authorization': tk };
+    fetch(window.API_BASE + '/texts', { method: 'GET', cache: 'no-store', headers: headers })
+      .then(function (res) {
+        if (res.status === 401 || res.status === 403) clearAndBack();
+      })
+      .catch(function () {});
+  })();
+</script>
+</body>
+</html>
