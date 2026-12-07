@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sonder">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="./icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="./icon-167.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./sonder-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./sonder-512.png">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="./sonder-180.png">
+<link rel="apple-touch-icon" sizes="152x152" href="./sonder-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="./sonder-167.png">
+<link rel="apple-touch-icon" sizes="512x512" href="./sonder-512.png">
+<link rel="apple-touch-icon-precomposed" sizes="180x180" href="./sonder-180.png">
+<link rel="apple-touch-icon-precomposed" sizes="152x152" href="./sonder-152.png">
+<link rel="apple-touch-icon-precomposed" sizes="167x167" href="./sonder-167.png">
+<title>Sonder · 登录</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI", sans-serif; }
+  body {
+    min-height: 100vh; background: #000;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 24px; padding: calc(env(safe-area-inset-top) + 26px) 24px calc(env(safe-area-inset-bottom) + 26px);
+  }
+  /* ·SӨNDER· 渐变字标 */
+  .sonder-title {
+    font-family: system-ui, -apple-system, "SF Pro Display", sans-serif;
+    font-weight: 800; font-size: clamp(30px, 8.6vw, 56px);
+    letter-spacing: .06em; text-align: center; white-space: nowrap;
+    background-image: linear-gradient(90deg, #ff7a18, #ff2ea8, #b14bff);
+    background-size: 320% 100%;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: #ff7a18;
+    filter: drop-shadow(0 0 8px rgba(255,122,24,.6))
+            drop-shadow(0 0 24px rgba(255,46,168,.5))
+            drop-shadow(0 0 48px rgba(177,75,255,.32));
+    animation: sonderFlow 6s ease infinite;
+  }
+  @keyframes sonderFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .subtitle { font-size: 14px; color: #6b7280; letter-spacing: 2px; font-weight: 500; margin-top: -8px; }
+  .form { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 13px; }
+  /* 界面选择：魔术师 / 助手 */
+  .role-switch {
+    width: 100%; max-width: 320px; display: flex; gap: 6px; padding: 5px;
+    background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.1);
+    border-radius: 14px;
+  }
+  .role-btn {
+    flex: 1; padding: 11px 6px; border: none; border-radius: 10px; background: transparent;
+    color: #7c8798; font-size: 13.5px; font-weight: 600; letter-spacing: .5px;
+    box-shadow: none; transition: color .2s ease, background .2s ease;
+  }
+  .role-btn.active {
+    color: #fff; background: linear-gradient(135deg, rgba(255,122,24,.92), rgba(255,46,168,.92));
+    box-shadow: 0 4px 16px rgba(255,60,140,.28);
+  }
+  .role-btn:disabled { opacity: .6; }
+  input {
+    width: 100%; padding: 16px 18px; text-align: center; font-size: 15px; font-weight: 500;
+    color: #fff; background: #08090d; border: 1px solid rgba(255,46,168,.22); border-radius: 16px;
+    outline: none; transition: border-color .25s ease, box-shadow .25s ease;
+  }
+  input::placeholder { color: #4b5563; font-weight: 400; }
+  input:focus { border-color: #ff2ea8; box-shadow: 0 0 22px rgba(255,46,168,.22); }
+  #inviteCode { display: none; border-style: dashed; border-color: rgba(255,122,24,.38); }
+  #inviteCode:focus { border-color: #ff7a18; box-shadow: 0 0 22px rgba(255,122,24,.22); }
+  button {
+    width: 100%; padding: 16px; border: none; border-radius: 16px;
+    background: linear-gradient(90deg, #ff7a18, #ff2ea8, #b14bff);
+    color: #fff; font-size: 16px; font-weight: 700; letter-spacing: 3px; cursor: pointer;
+    box-shadow: 0 6px 24px rgba(255,60,140,.28); transition: transform .18s ease, opacity .18s ease;
+    margin-top: 4px;
+  }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .55; }
+  #msg { min-height: 20px; font-size: 13px; line-height: 1.5; color: #ff5a5a; text-align: center; }
+  #msg.ok { color: #3ddc97; }
+  .links { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .link-btn { color: #6b7280; font-size: 13.5px; letter-spacing: .5px; cursor: pointer; text-decoration: none; }
+  .link-btn:active { color: #ff2ea8; }
+</style>
+</head>
+<body>
+  <h1 class="sonder-title">·SӨNDER·</h1>
+  <p class="subtitle" id="subtitle">欢迎回来</p>
+
+  <div class="role-switch" id="roleSwitch">
+    <button class="role-btn active" type="button" data-role="magic">魔术师界面</button>
+    <button class="role-btn" type="button" data-role="assist">助手界面</button>
+  </div>
+
+  <div class="form">
+    <input id="inviteCode" type="text" spellcheck="false" autocorrect="off" autocapitalize="off"
+           autocomplete="off" placeholder="请输入邀请码">
+    <input id="username" type="text" spellcheck="false" autocorrect="off" autocapitalize="off"
+           autocomplete="username" placeholder="用户名">
+    <input id="password" type="password" autocomplete="current-password" placeholder="密码">
+    <button id="submitBtn" type="button">登 录</button>
+    <div id="msg"></div>
+  </div>
+
+  <div class="links">
+    <a class="link-btn" id="switchLink">注册新账号</a>
+    <a class="link-btn" id="langToggle">English</a>
+  </div>
+
+<script>
+  /* 站点配置：编码存放，源码里不出现明文接口地址 */
+  (function () {
+    var k = 'Sonder2026';
+    var dec = function (s) {
+      var b = atob(s), r = '';
+      for (var i = 0; i < b.length; i++) r += String.fromCharCode(b.charCodeAt(i) ^ k.charCodeAt(i % k.length));
+      return r;
+    };
+    window.API_BASE = dec('OxsaFBZIHR9cWTAOAAAcXwMAVQU6XAVQSx9TX0hffQYBSwQCWw==');
+  })();
+
+  var CFG_KEY = 'lockscreen_v13_final';
+  var TOKEN_KEY = 'my_web_token';
+  var NAME_KEY = 'my_name';
+  var AT_KEY = 'my_login_at';
+  var ENTRY_KEY = 'my_entry';
+  var EXP_KEY = 'my_assist_exp';
+  var ASSIST_HOURS = 24;
+
+  var lang = 'zh';
+  try {
+    var cfg = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+    if (cfg && cfg.appLang === 'en') lang = 'en';
+  } catch (e) {}
+
+  var DICT = {
+    zh: {
+      subLogin: '欢迎回来', subReg: '创建您的账号',
+      btnLogin: '登 录', btnReg: '注 册', busy: '处理中…',
+      phInvite: '请输入邀请码', phUser: '用户名', phPass: '密码',
+      needAll: '请填写用户名和密码', needInvite: '请填写邀请码',
+      bad: '用户名或密码错误', net: '网络异常，请稍后重试',
+      okLogin: '登录成功，正在进入…', okReg: '注册成功，请登录',
+      noToken: '登录成功但接口没返回凭证',
+      tokenBad: '登录成功但凭证校验失败',
+      admin: '管理员账号请在 Neuralix 管理页登录',
+      restoring: '本机已登录，正在进入…',
+      switchReg: '注册新账号', switchLogin: '返回登录', lang: 'English',
+      roleMagic: '魔术师界面', roleAssist: '助手界面',
+      hintMagic: '魔术师界面 · 长期有效', hintAssist: '助手界面 · 登录后 24 小时内有效',
+      assistExpired: '助手会话已过期，请重新登录'
+    },
+    en: {
+      subLogin: 'Welcome back', subReg: 'Create account',
+      btnLogin: 'LOGIN', btnReg: 'REGISTER', busy: 'WORKING…',
+      phInvite: 'Invite code', phUser: 'Username', phPass: 'Password',
+      needAll: 'Enter username and password', needInvite: 'Invite code required',
+      bad: 'Wrong username or password', net: 'Network error, try again',
+      okLogin: 'Success! Redirecting…', okReg: 'Registered — now sign in',
+      noToken: 'Logged in but no token returned',
+      tokenBad: 'Token check failed',
+      admin: 'Admin account: use the Neuralix admin page',
+      restoring: 'Session found, entering…',
+      switchReg: 'Register instead', switchLogin: 'Login instead', lang: '中文',
+      roleMagic: 'Magician', roleAssist: 'Assistant',
+      hintMagic: 'Magician view · stays signed in', hintAssist: 'Assistant view · valid for 24 hours',
+      assistExpired: 'Assistant session expired — sign in again'
+    }
+  };
+
+  var elSub = document.getElementById('subtitle');
+  var elInvite = document.getElementById('inviteCode');
+  var elUser = document.getElementById('username');
+  var elPass = document.getElementById('password');
+  var elBtn = document.getElementById('submitBtn');
+  var elMsg = document.getElementById('msg');
+  var elSwitch = document.getElementById('switchLink');
+  var elLang = document.getElementById('langToggle');
+  var elRole = document.getElementById('roleSwitch');
+  var isLogin = true;
+  var busy = false;
+  var role = 'magic';
+
+  function applyLang() {
+    var d = DICT[lang];
+    elSub.textContent = isLogin ? d.subLogin : d.subReg;
+    elBtn.textContent = isLogin ? d.btnLogin : d.btnReg;
+    elSwitch.textContent = isLogin ? d.switchReg : d.switchLogin;
+    elInvite.placeholder = d.phInvite;
+    elUser.placeholder = d.phUser;
+    elPass.placeholder = d.phPass;
+    elLang.textContent = d.lang;
+    var btns = elRole.querySelectorAll('.role-btn');
+    if (btns[0]) btns[0].textContent = d.roleMagic;
+    if (btns[1]) btns[1].textContent = d.roleAssist;
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  }
+
+  function setMsg(text, ok) {
+    elMsg.textContent = text || '';
+    elMsg.className = ok ? 'ok' : '';
+  }
+
+  function saveLang() {
+    try {
+      var raw = localStorage.getItem(CFG_KEY);
+      var obj = raw ? (JSON.parse(raw) || {}) : {};
+      obj.appLang = lang;
+      localStorage.setItem(CFG_KEY, JSON.stringify(obj));
+    } catch (e) {}
+  }
+
+  function tokenOf() {
+    try {
+      var tk = localStorage.getItem(TOKEN_KEY);
+      if (!tk || tk === 'undefined' || tk === 'null') return '';
+      return tk;
+    } catch (e) { return ''; }
+  }
+
+  /* 凭证可能是 webToken，也可能是老的 sk- 密钥：按类型选请求头 */
+  function authHeaders(tk) {
+    if (/^sk-/i.test(tk)) return { 'x-api-key': tk, 'Authorization': tk };
+    return { 'Authorization': tk };
+  }
+
+  /* ===== 本机票根：退出登录不解除绑定，同一台设备凭密码就能回到登录态 ===== */
+  var TICKET_KEY = 'sonder_device_ticket';
+
+  function randSalt() {
+    var out = '';
+    try {
+      var a = new Uint8Array(8);
+      crypto.getRandomValues(a);
+      for (var i = 0; i < a.length; i++) out += ('0' + a[i].toString(16)).slice(-2);
+    } catch (e) { out = String(Date.now()) + String(Math.random()).slice(2, 8); }
+    return out;
+  }
+
+  function weakHash(str) {
+    var h1 = 0x811c9dc5, h2 = 0x01000193;
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      h1 = ((h1 ^ c) * 16777619) >>> 0;
+      h2 = ((h2 + c) * 2654435761) >>> 0;
+    }
+    return ('00000000' + h1.toString(16)).slice(-8) + ('00000000' + h2.toString(16)).slice(-8);
+  }
+
+  /* 只存加盐摘要，不存明文密码 */
+  function passHash(pass, salt) {
+    var txt = salt + '::' + pass + '::sonder';
+    try {
+      if (window.crypto && crypto.subtle && crypto.subtle.digest && window.TextEncoder) {
+        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)).then(function (buf) {
+          return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+            return ('0' + b.toString(16)).slice(-2);
+          }).join('');
+        }).catch(function () { return weakHash(txt); });
+      }
+    } catch (e) {}
+    return Promise.resolve(weakHash(txt));
+  }
+
+  function getTicket() {
+    try { return JSON.parse(localStorage.getItem(TICKET_KEY) || 'null'); } catch (e) { return null; }
+  }
+
+  function saveTicket(name, token, password) {
+    var salt = randSalt();
+    return passHash(password, salt).then(function (hash) {
+      try {
+        localStorage.setItem(TICKET_KEY, JSON.stringify({
+          username: name, token: token, salt: salt, hash: hash, at: Date.now()
+        }));
+      } catch (e) {}
+    });
+  }
+
+  /* 票根命中且密码对得上、旧令牌还能用 → 直接复用，不再请求 /login */
+  function restoreTicket(name, password) {
+    var dev = getTicket();
+    if (!dev || !dev.token || dev.username !== name) return Promise.resolve(false);
+    return passHash(password, dev.salt).then(function (hash) {
+      if (hash !== dev.hash) return false;
+      return fetch(window.API_BASE + '/texts', { method: 'GET', cache: 'no-store', headers: authHeaders(dev.token) })
+        .then(function (res) {
+          if (!res.ok) return false;
+          try {
+            localStorage.setItem(TOKEN_KEY, dev.token);
+            localStorage.setItem(NAME_KEY, dev.username);
+          } catch (e) {}
+          return true;
+        })
+        .catch(function () { return false; });
+    });
+  }
+
+  function pickWebToken(data) {
+    if (!data) return '';
+    var keys = ['webToken', 'web_token', 'token', 'accessToken', 'access_token', 'authToken', 'auth_token'];
+    function dig(obj) {
+      if (!obj) return '';
+      if (typeof obj === 'string') return obj.trim();
+      for (var i = 0; i < keys.length; i++) {
+        var v = obj[keys[i]];
+        if (typeof v === 'string' && v.trim()) return v.trim();
+      }
+      return '';
+    }
+    return dig(data) || dig(data.data) || '';
+  }
+
+  /* 拿凭证向 /texts 取一次，能过就是有效 */
+  function verifyToken(tk) {
+    return fetch(window.API_BASE + '/texts', {
+      method: 'GET', cache: 'no-store', headers: authHeaders(tk)
+    }).then(function (res) {
+      if (res.status === 401 || res.status === 403) {
+        var e = new Error('auth'); e.authLost = true; throw e;
+      }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (json) {
+      if (json && json.success === false) {
+        var e2 = new Error((json && (json.error || json.message)) || 'bad'); e2.authLost = true; throw e2;
+      }
+      return true;
+    });
+  }
+
+  /* 当前选中的界面：magic = 魔术师（长期），assist = 助手（24 小时） */
+  function setRole(r, quiet) {
+    role = r === 'assist' ? 'assist' : 'magic';
+    elRole.querySelectorAll('.role-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-role') === role);
+    });
+    if (!quiet) setMsg('');
+    applyLang();
+  }
+
+  function enter(tk, name, r) {
+    try {
+      localStorage.setItem(TOKEN_KEY, tk);
+      localStorage.setItem(NAME_KEY, name || '');
+      localStorage.setItem(AT_KEY, String(Date.now()));
+      localStorage.setItem(ENTRY_KEY, r);
+      if (r === 'assist') localStorage.setItem(EXP_KEY, String(Date.now() + ASSIST_HOURS * 3600 * 1000));
+      else localStorage.removeItem(EXP_KEY);
+    } catch (e) {}
+    location.replace(r === 'assist' ? 'assistant.html' : 'index.html');
+  }
+
+  function assistLeft() {
+    var exp = 0;
+    try { exp = Number(localStorage.getItem(EXP_KEY) || 0); } catch (e) {}
+    return exp - Date.now();
+  }
+
+  elLang.addEventListener('click', function (e) {
+    e.preventDefault();
+    lang = lang === 'zh' ? 'en' : 'zh';
+    saveLang();
+    applyLang();
+    setMsg('');
+  });
+
+  elRole.addEventListener('click', function (e) {
+    var b = e.target.closest('.role-btn');
+    if (!b || busy) return;
+    e.preventDefault();
+    setRole(b.getAttribute('data-role'));
+  });
+
+  elSwitch.addEventListener('click', function (e) {
+    e.preventDefault();
+    isLogin = !isLogin;
+    elInvite.style.display = isLogin ? 'none' : 'block';
+    elInvite.value = '';
+    setMsg('');
+    applyLang();
+    (isLogin ? elUser : elInvite).focus();
+  });
+
+  elBtn.addEventListener('click', function () {
+    if (busy) return;
+    var d = DICT[lang];
+    var name = String(elUser.value || '').trim();
+    var pass = String(elPass.value || '');
+    var invite = String(elInvite.value || '').trim();
+
+    if (!name || !pass) { setMsg(d.needAll); elUser.focus(); return; }
+    if (!isLogin && !invite) { setMsg(d.needInvite); elInvite.focus(); return; }
+
+    busy = true;
+    elBtn.disabled = true;
+    elBtn.textContent = d.busy;
+    setMsg('');
+
+    /* 同一台设备：先用本机票根恢复登录态，不打扰服务器 */
+    if (isLogin && role === 'magic') {
+      restoreTicket(name, pass).then(function (ok) {
+        if (ok) {
+          setMsg(d.okLogin, true);
+          setTimeout(function () { enter(tokenOf(), name, 'magic'); }, 350);
+          return;
+        }
+        doLogin(name, pass, invite);
+      });
+      return;
+    }
+    doLogin(name, pass, invite);
+  });
+
+  function doLogin(name, pass, invite) {
+    var d = DICT[lang];
+    var url = window.API_BASE + (isLogin ? '/login' : '/register');
+    /* 选「助手界面」时告诉服务器：这次登录不占用主界面的设备锁 */
+    var body = isLogin
+      ? { username: name, password: pass, role: role }
+      : { username: name, password: pass, inviteCode: invite };
+
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().then(function (data) { return { ok: res.ok, data: data || {} }; });
+    }).then(function (r) {
+      if (!r.ok || r.data.success !== true) {
+        throw new Error(r.data.message || r.data.error || d.bad);
+      }
+      if (!isLogin) {
+        setMsg(d.okReg, true);
+        elBtn.disabled = false;
+        isLogin = true;
+        elInvite.style.display = 'none';
+        elInvite.value = '';
+        applyLang();
+        busy = false;
+        return;
+      }
+      if (r.data.isAdmin) {
+        setMsg(d.admin);
+        busy = false;
+        elBtn.disabled = false;
+        elBtn.textContent = DICT[lang].btnLogin;
+        return;
+      }
+      var tk = pickWebToken(r.data);
+      if (!tk) { setMsg(d.noToken); busy = false; elBtn.disabled = false; elBtn.textContent = DICT[lang].btnLogin; return; }
+      var nm = r.data.name || r.data.username || name;
+      return verifyToken(tk).then(function () {
+        setMsg(d.okLogin, true);
+        var go = function () { setTimeout(function () { enter(tk, nm, role); }, 500); };
+        if (role === 'magic') saveTicket(nm, tk, pass).then(go, go);
+        else go();
+      }).catch(function () {
+        setMsg(d.tokenBad);
+        busy = false;
+        elBtn.disabled = false;
+        elBtn.textContent = DICT[lang].btnLogin;
+      });
+    }).catch(function (err) {
+      setMsg((err && err.message) ? err.message : DICT[lang].net);
+      busy = false;
+      elBtn.disabled = false;
+      elBtn.textContent = isLogin ? DICT[lang].btnLogin : DICT[lang].btnReg;
+    });
+  }
+
+  [elInvite, elUser, elPass].forEach(function (el) {
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter') elBtn.click(); });
+  });
+
+  applyLang();
+
+  /* 本机已有凭证：先确认还能用，再按界面类型和有效期决定去向 */
+  (function boot() {
+    var entry = 'magic';
+    try { entry = localStorage.getItem(ENTRY_KEY) || 'magic'; } catch (e) {}
+    setRole(entry, true);
+    try {
+      var qs = new URLSearchParams(location.search).get('mode');
+      if (qs !== 'assist' && qs !== 'magic') {
+        qs = localStorage.getItem('login_mode') || '';
+        if (qs) localStorage.removeItem('login_mode');
+      }
+      if (qs === 'assist' || qs === 'magic') setRole(qs, true); else setRole(entry, true);
+    } catch (e) {}
+
+    var tk = tokenOf();
+    if (!tk) { elUser.focus(); return; }
+
+    if (entry === 'assist') {
+      if (assistLeft() <= 0) {
+        try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(NAME_KEY); localStorage.removeItem(EXP_KEY); } catch (e) {}
+        setRole('assist', true);
+        setMsg(DICT[lang].assistExpired);
+        elUser.focus();
+        return;
+      }
+      verifyToken(tk).then(function () { location.replace('assistant.html'); })
+        .catch(function () { try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(NAME_KEY); } catch (e) {} });
+      return;
+    }
+
+    verifyToken(tk).then(function () {
+      location.replace('index.html');
+    }).catch(function () {
+      try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(NAME_KEY); } catch (e) {}
+    });
+  })();
+</script>
+</body>
+</html>
