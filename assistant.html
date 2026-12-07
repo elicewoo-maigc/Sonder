@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<script>
+/* 助手界面守卫：必须是助手会话，且未超过 24 小时 */
+(function () {
+  try {
+    var tk = localStorage.getItem('my_web_token');
+    var entry = localStorage.getItem('my_entry') || '';
+    var exp = Number(localStorage.getItem('my_assist_exp') || 0);
+    if (!tk || tk === 'undefined' || tk === 'null' || entry !== 'assist' || exp <= Date.now()) {
+      localStorage.removeItem('my_web_token');
+      localStorage.removeItem('my_name');
+      localStorage.removeItem('my_assist_exp');
+      location.replace('login.html?mode=assist');
+    }
+  } catch (e) { location.replace('login.html?mode=assist'); }
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sonder">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/png" sizes="192x192" href="./sonder-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./sonder-512.png">
+<link rel="manifest" href="./assistant-manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="./assistant-180.png">
+<link rel="apple-touch-icon" sizes="152x152" href="./assistant-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="./assistant-167.png">
+<link rel="apple-touch-icon" sizes="512x512" href="./assistant-512.png">
+<link rel="apple-touch-icon-precomposed" sizes="180x180" href="./assistant-180.png">
+<link rel="apple-touch-icon-precomposed" sizes="152x152" href="./assistant-152.png">
+<link rel="apple-touch-icon-precomposed" sizes="167x167" href="./assistant-167.png">
+<title>Sonder · 助手</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI", sans-serif; }
+  html, body { height: 100%; background: #000;
+      -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+      touch-action: manipulation; overscroll-behavior: none; }
+  body { color: #fff; overflow: hidden; -webkit-touch-callout: none;
+      -webkit-user-select: none; user-select: none; }
+  /* 按键类元素统一禁用双击放大 / 长按选择 */
+  .mode-btn, .suit, .rank, .key, .btn, .out, textarea {
+      touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  textarea { -webkit-user-select: text; user-select: text; }
+
+  .page {
+    height: 100vh; height: 100dvh;
+    display: flex; flex-direction: column;
+    padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 12px);
+    gap: 12px;
+  }
+
+  /* 顶部：字标居中一行，剩余 / 退出登录 / 语言 居中一行 */
+  .top { display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 8px; row-gap: 9px; flex: 0 0 auto; }
+  .brand { width: 100%; text-align: center; }
+  .clock { font-size: 11.5px; padding: 6px 10px; gap: 5px; }
+  .top-links { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+  .brand {
+    font-weight: 800; font-size: 30px; letter-spacing: .08em; white-space: nowrap;
+    background-image: linear-gradient(90deg, #ff7a18, #ff2ea8, #b14bff);
+    background-size: 320% 100%; -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: #ff7a18;
+    filter: drop-shadow(0 0 8px rgba(255,122,24,.5)) drop-shadow(0 0 20px rgba(255,46,168,.38));
+    animation: sonderFlow 6s ease infinite;
+  }
+  @keyframes sonderFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .clock {
+    display: flex; align-items: center; gap: 6px; flex: 0 0 auto;
+    padding: 6px 10px; border-radius: 999px;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.11);
+    font-size: 11.5px; letter-spacing: .4px; color: #8b95a5;
+  }
+  .clock b { color: #3ddc97; font-weight: 700; letter-spacing: .5px;
+    font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+  .clock.warn b { color: #ff7a18; }
+
+  /* 模式选择 */
+  .modes {
+    flex: 0 0 auto; display: flex; gap: 8px; padding: 0; margin-top: 4px;
+    background: none; border: none;
+  }
+  .mode-btn {
+    flex: 1; padding: 11px 4px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.045);
+    color: #7c8798; font-size: 13px; font-weight: 600; letter-spacing: .5px;
+    font-family: inherit; transition: color .2s ease, background .2s ease, border-color .2s ease;
+  }
+  .mode-btn.active {
+    color: #fff; border-color: transparent;
+    background: linear-gradient(135deg, rgba(255,122,24,.92), rgba(255,46,168,.92));
+    box-shadow: 0 4px 14px rgba(255,60,140,.26);
+  }
+
+  /* 卡片 */
+  .card {
+    flex: 1 1 auto; min-height: 0;
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 14px; border-radius: 20px;
+    background: linear-gradient(180deg, rgba(26,16,20,.94) 0%, rgba(10,6,9,.96) 100%);
+    border: 1px solid rgba(255,122,24,.18);
+    box-shadow: 0 18px 40px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex: 0 0 auto; }
+  .card-title { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 700; letter-spacing: .6px; color: #fff; }
+  .card-title::before {
+    content: ""; width: 3px; height: 13px; border-radius: 2px;
+    background: linear-gradient(180deg, #ff7a18, #ff2ea8); box-shadow: 0 0 8px rgba(255,46,168,.6);
+  }
+  .count { font-size: 11.5px; color: #5b6472; font-variant-numeric: tabular-nums; }
+  .count.over { color: #ff5a5a; }
+
+  /* 面板 */
+  .pane { flex: 1 1 auto; min-height: 0; display: none; flex-direction: column; gap: 10px; }
+  .pane.show { display: flex; }
+
+  /* 扑克：花色（无框大字形） */
+  .suit-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; flex: 0 0 auto; }
+  .suit {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    padding: 8px 2px 6px; border: none; border-radius: 16px; background: transparent;
+    color: #c9d1de; font-family: inherit;
+    transition: background .18s ease, transform .12s ease;
+  }
+  .suit:active { transform: scale(.95); }
+  .suit .sym { font-size: 38px; line-height: 1; transition: transform .18s ease, filter .18s ease; }
+  .suit .nm { font-size: 9.5px; color: #454d5b; letter-spacing: 1.4px; }
+  .suit.red .sym { color: #ff3b52; }
+  .suit.black .sym { color: #eef2f9; }
+  .suit.active { background: rgba(255,46,168,.1); }
+  .suit.active .sym { transform: scale(1.07); filter: drop-shadow(0 0 12px rgba(255,46,168,.5)); }
+  .suit.active .nm { color: #ffd0e6; }
+
+  /* 扑克：点数（无框大数字，J Q K 分列三处） */
+  .rank-grid { flex: 1 1 auto; min-height: 0; display: grid;
+    grid-template-columns: repeat(5, 1fr); grid-auto-rows: 1fr;
+    gap: 2px; align-content: center; }
+  .rank {
+    display: flex; align-items: center; justify-content: center;
+    border: none; border-radius: 15px; background: transparent; color: #dfe6f1;
+    font-family: inherit; font-size: 24px; font-weight: 700;
+    font-variant-numeric: tabular-nums; font-feature-settings: "tnum";
+    transition: background .18s ease, transform .12s ease;
+  }
+  .rank:active { transform: scale(.94); background: rgba(255,255,255,.06); }
+  .rank.active {
+    color: #fff; background: linear-gradient(135deg, rgba(255,122,24,.92), rgba(255,46,168,.92));
+    box-shadow: 0 4px 16px rgba(255,60,140,.32);
+  }
+  .rank.j { grid-column: 1; } .rank.q { grid-column: 3; } .rank.k { grid-column: 5; }
+
+  /* 编码预览 */
+  .code-box {
+    flex: 0 0 auto; display: flex; align-items: baseline; gap: 10px;
+    padding: 12px 14px; border-radius: 14px;
+    background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.07);
+  }
+  .code-lbl { flex: 0 0 auto; font-size: 11px; letter-spacing: 1.4px; color: #4e5765; }
+  .code {
+    font-size: 22px; font-weight: 800; letter-spacing: 3px;
+    font-variant-numeric: tabular-nums; font-feature-settings: "tnum";
+    color: #ff2ea8; min-width: 74px;
+  }
+  .code.dim { color: #3d4553; }
+  .code-desc { flex: 1; min-width: 0; text-align: right; font-size: 11.5px; color: #5b6472; letter-spacing: .4px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .code-box .code { margin-left: auto; }
+  .code-box.center { justify-content: center; }
+  .code-box.single { justify-content: center; padding: 14px; }
+  .pick { font-size: 19px; font-weight: 700; letter-spacing: 1px; color: #3d4553;
+    transition: color .18s ease; }
+  .pick.on { color: #fff; font-weight: 800; letter-spacing: 1.5px; }
+  .pick.past { color: #8b95a5; font-weight: 600; }
+  .code-box.center .code { margin: 0; font-size: 26px; letter-spacing: 4px; }
+  .code-desc.big { text-align: left; font-size: 15px; font-weight: 600; color: #dfe6f1; letter-spacing: .5px; }
+
+
+  /* 数字键盘 */
+  .keypad { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 8px; }
+  .key {
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 12px; border: 1px solid rgba(255,255,255,.1);
+    background: rgba(255,255,255,.045); color: #eef2f9;
+    font-family: inherit; font-size: 22px; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition: transform .12s ease, background .18s ease;
+  }
+  .key:active { transform: scale(.955); background: rgba(255,255,255,.08); }
+  .key.fn { font-size: 14px; font-weight: 600; letter-spacing: 1px; color: #7c8798; }
+  .key.go {
+    color: #fff; border: none;
+    background: linear-gradient(135deg, #ff7a18, #ff2ea8);
+    box-shadow: 0 5px 18px rgba(255,60,140,.3);
+    font-size: 15px; letter-spacing: 2px;
+  }
+
+  /* 文本 */
+  textarea {
+    flex: 0 0 auto; height: 172px; max-height: 34vh; width: 100%; resize: none;
+    padding: 12px 13px; border-radius: 14px;
+    background: #08090d; color: #f2f5fa;
+    border: 1px solid rgba(255,46,168,.2);
+    font-size: 16px; line-height: 1.5; letter-spacing: .2px;
+    outline: none; transition: border-color .22s ease, box-shadow .22s ease;
+    -webkit-appearance: none;
+  }
+  textarea::placeholder { color: #4b5563; }
+  textarea:focus { border-color: #ff2ea8; box-shadow: 0 0 22px rgba(255,46,168,.18); }
+
+  .btn-row { display: flex; gap: 10px; flex: 0 0 auto; }
+  .btn { border: none; cursor: pointer; border-radius: 14px; font-family: inherit;
+    transition: transform .15s ease, opacity .15s ease; }
+  .btn:active { transform: scale(.975); }
+  .btn:disabled { opacity: .45; }
+  .btn-send { flex: 1; padding: 14px; font-size: 15px; font-weight: 700; letter-spacing: 3px; color: #fff;
+    background: linear-gradient(90deg, #ff7a18, #ff2ea8, #b14bff);
+    box-shadow: 0 6px 22px rgba(255,60,140,.3); }
+  .btn-send.dim { opacity: .45; box-shadow: none; }
+  .btn-ghost { flex: 0 0 auto; padding: 14px 16px; font-size: 13.5px; font-weight: 600; letter-spacing: 1px;
+    color: #8b95a5; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); }
+
+  .status { flex: 0 0 auto; font-size: 12px; line-height: 1.4; color: #6b7280; min-height: 17px; letter-spacing: .3px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .status.ok { color: #3ddc97; }
+  .status.bad { color: #ff5a5a; }
+
+  /* 文本模式：卡片趋于底部，输入框贴近键盘 */
+  .card.compact { flex: 0 1 auto; }
+  .card.compact .pane.show { flex: 0 0 auto; }
+
+  /* 退出登录 / 语言 */
+  .top-links { display: flex; align-items: center; gap: 8px; }
+  .out, .lang {
+    border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.04);
+    cursor: pointer; font-family: inherit; border-radius: 999px;
+    font-size: 11.5px; line-height: 1; color: #7c8798; letter-spacing: .5px;
+    padding: 7px 12px; transition: color .18s ease, border-color .18s ease;
+  }
+  .out:active, .lang:active { color: #ff2ea8; border-color: rgba(255,46,168,.5); }
+  .lang { color: #8b95a5; letter-spacing: .2px; }
+
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="top">
+      <div class="brand">·SӨNDER·</div>
+      <div class="clock" id="clock">
+        <span id="lblLeft">剩余</span>
+        <b id="valLeft">--:--:--</b>
+      </div>
+      <div class="top-links">
+        <button class="out" id="btnOut" type="button">退出登录</button>
+        <button class="lang" id="btnLang" type="button">English</button>
+      </div>
+    </div>
+
+    <div class="modes" id="modes">
+      <button class="mode-btn active" type="button" data-mode="poker" id="modePoker">扑克模式</button>
+      <button class="mode-btn" type="button" data-mode="digit" id="modeDigit">数字模式</button>
+      <button class="mode-btn" type="button" data-mode="text" id="modeText">文本模式</button>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title" id="cardTitle">扑克模式</div>
+        <div class="count" id="count">选择花色与点数</div>
+      </div>
+
+      <!-- 扑克 -->
+      <div class="pane show" id="panePoker">
+        <div class="suit-row" id="suitRow"></div>
+        <div class="rank-grid" id="rankGrid"></div>
+        <div class="code-box single">
+          <div class="pick" id="pokerPick">—</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="pokerClear" type="button">清除</button>
+          <button class="btn btn-send dim" id="pokerSend" type="button">发 送</button>
+        </div>
+      </div>
+
+      <!-- 数字 -->
+      <div class="pane" id="paneDigit">
+        <div class="code-box center">
+          <div class="code dim" id="digitCode">—</div>
+        </div>
+        <div class="keypad" id="keypad"></div>
+      </div>
+
+      <!-- 文本 -->
+      <div class="pane" id="paneText">
+        <textarea id="input" maxlength="2000" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="textClear" type="button">清空</button>
+          <button class="btn btn-send" id="textSend" type="button">发 送</button>
+        </div>
+      </div>
+
+      <div class="status" id="status"></div>
+    </div>
+
+
+  </div>
+
+<script>
+  /* 站点配置：编码存放，源码里不出现明文接口地址 */
+  (function () {
+    var k = 'Sonder2026';
+    var dec = function (s) {
+      var b = atob(s), r = '';
+      for (var i = 0; i < b.length; i++) r += String.fromCharCode(b.charCodeAt(i) ^ k.charCodeAt(i % k.length));
+      return r;
+    };
+    window.API_BASE = dec('OxsaFBZIHR9cWTAOAAAcXwMAVQU6XAVQSx9TX0hffQYBSwQCWw==');
+  })();
+
+  var TOKEN_KEY = 'my_web_token';
+  var NAME_KEY = 'my_name';
+  var EXP_KEY = 'my_assist_exp';
+  var CFG_KEY = 'lockscreen_v13_final';
+  var DRAFT_KEY = 'assist_draft';
+  var MODE_KEY = 'assist_mode';
+  var MAX_LEN = 2000;
+
+  var lang = 'zh';
+  try {
+    var cfg = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+    if (cfg && cfg.appLang === 'en') lang = 'en';
+  } catch (e) {}
+
+  var T = {
+    zh: {
+      poker: '扑克模式', digit: '数字模式', text: '文本模式',
+      pickCard: '选择花色与点数', pokerHint: '先选花色，再选点数', pickRank: '再选点数',
+      digitHint: '输入数字后发送', textHint: '输入要发送的文本',
+      clear: '清空', clearAll: '清除', send: '发 送', sending: '发送中',
+      pokerClear: '清除', del: '删除',
+      recent: '最近发送', emptyHist: '还没有发送记录',
+      left: '剩余', out: '退出登录', lang: 'English', cleared: '已清空',
+      empty: '请先选择要发送的内容', ok: '已发送 · {t}', fail: '发送失败',
+      expired: '助手会话已过期，请重新登录',
+      signOut: '退出助手界面？需要重新登录。',
+      suits: ['黑桃', '红心', '梅花', '方块'],
+    },
+    en: {
+      poker: 'Playing Cards', digit: 'Number Pad', text: 'Text',
+      pickCard: 'Pick suit and rank', pokerHint: 'Pick a suit, then a rank', pickRank: 'now pick a rank',
+      digitHint: 'Type a number, then send', textHint: 'Type the text to send',
+      clear: 'Clear', clearAll: 'Clear', send: 'SEND', sending: 'Sending',
+      pokerClear: 'Reset', del: 'DEL',
+      recent: 'Recent', emptyHist: 'Nothing sent yet',
+      left: 'Left', out: 'Sign Out', lang: '中文', cleared: 'Cleared',
+      empty: 'Pick something first', ok: 'Sent · {t}', fail: 'Send failed',
+      expired: 'Assistant session expired, please sign in again',
+      signOut: 'Sign out of the Assistant view?',
+      suits: ['Spade', 'Heart', 'Club', 'Diamond'],
+    }
+  };
+  var d = T[lang];
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+
+  /* 花色：黑桃 1 / 红心 2 / 梅花 3 / 方块 4 */
+  var SUITS = [
+    { code: '1', sym: '♠', cls: 'black' },
+    { code: '2', sym: '♥', cls: 'red' },
+    { code: '3', sym: '♣', cls: 'black' },
+    { code: '4', sym: '♦', cls: 'red' }
+  ];
+  /* 点数：A=01 … K=13 */
+  var RANKS = [
+    { label: 'A', code: '01' }, { label: '2', code: '02' }, { label: '3', code: '03' },
+    { label: '4', code: '04' }, { label: '5', code: '05' }, { label: '6', code: '06' },
+    { label: '7', code: '07' }, { label: '8', code: '08' }, { label: '9', code: '09' },
+    { label: '10', code: '10' }, { label: 'J', code: '11' }, { label: 'Q', code: '12' },
+    { label: 'K', code: '13' }
+  ];
+
+  var elInput = document.getElementById('input');
+  var elStatus = document.getElementById('status');
+  var elLeft = document.getElementById('valLeft');
+  var elClock = document.getElementById('clock');
+  var elCount = document.getElementById('count');
+  var elCardTitle = document.getElementById('cardTitle');
+
+  function applyLang() {
+    d = T[lang];
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.getElementById('modePoker').textContent = d.poker;
+    document.getElementById('modeDigit').textContent = d.digit;
+    document.getElementById('modeText').textContent = d.text;
+    document.getElementById('lblLeft').textContent = d.left;
+    document.getElementById('btnOut').textContent = d.out;
+    document.getElementById('btnLang').textContent = d.lang;
+    document.getElementById('pokerClear').textContent = d.pokerClear;
+    document.getElementById('pokerSend').textContent = d.send;
+    document.getElementById('textClear').textContent = d.clear;
+    document.getElementById('textSend').textContent = d.send;
+    buildSuits(); buildRanks(); buildKeypad();
+    refreshPoker(); refreshDigit();
+    applyMode(mode || lsGet(MODE_KEY) || 'poker', true);
+    setStatus('');
+  }
+
+  /* ---------- 键盘弹出时压缩页面高度 ---------- */
+  function syncVh() {
+    var vv = window.visualViewport;
+    var h = (vv && vv.height) || window.innerHeight;
+    /* 键盘弹起时可视高明显变小，此时不重设页面高度，避免整页被压缩 */
+    if (vv && window.innerHeight - h > 120) return;
+    document.documentElement.style.setProperty('--vh', h + 'px');
+  }
+  syncVh();
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncVh);
+    window.visualViewport.addEventListener('scroll', syncVh);
+  }
+  window.addEventListener('resize', syncVh);
+  window.addEventListener('orientationchange', function () { setTimeout(syncVh, 220); });
+
+  /* ---------- 存储 ---------- */
+  function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  var token = lsGet(TOKEN_KEY);
+
+  function authHeaders(tk) {
+    if (!tk) return {};
+    if (/^sk-/i.test(tk)) return { 'x-api-key': tk, 'Authorization': tk };
+    return { 'Authorization': tk };
+  }
+
+  function clearAndBack() {
+    lsDel(TOKEN_KEY); lsDel(NAME_KEY); lsDel(EXP_KEY);
+    location.replace('login.html?mode=assist');
+  }
+
+  /* ---------- 剩余时长 ---------- */
+  function expAt() { return Number(lsGet(EXP_KEY) || 0); }
+  var timer = null;
+  function tick() {
+    var left = expAt() - Date.now();
+    if (left <= 0) {
+      if (timer) clearInterval(timer);
+      clearAndBack();
+      return;
+    }
+    var s = Math.floor(left / 1000);
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    elLeft.textContent = pad(Math.floor(s / 3600)) + ':' + pad(Math.floor((s % 3600) / 60)) + ':' + pad(s % 60);
+    elClock.classList.toggle('warn', left < 3600 * 1000);
+  }
+  tick();
+  timer = setInterval(tick, 1000);
+
+  function setStatus(text, kind) {
+    elStatus.textContent = text || '';
+    elStatus.className = 'status' + (kind ? ' ' + kind : '');
+  }
+
+
+  /* ---------- 状态 ---------- */
+  var mode = 'poker';
+  var poker = { suit: -1, rank: -1 };
+  var digits = '';
+
+  function suitName(i) { return d.suits[i] || ''; }
+  function rankAt(i) { return RANKS[i] || null; }
+
+  /* 编码：花色 1 位 + 点数 2 位，例如 黑桃A = 101 */
+  function pokerCode() {
+    if (poker.suit < 0 || poker.rank < 0) return '';
+    return SUITS[poker.suit].code + rankAt(poker.rank).code;
+  }
+
+  function pokerText() {
+    if (poker.suit < 0) return '';
+    var suit = suitName(poker.suit);
+    if (poker.rank < 0) return suit;
+    return suit + ' ' + rankAt(poker.rank).label;
+  }
+
+  /* ---------- 模式切换 ---------- */
+  function applyMode(m, silent) {
+    mode = (m === 'digit' || m === 'text') ? m : 'poker';
+    lsSet(MODE_KEY, mode);
+    ['poker', 'digit', 'text'].forEach(function (k) {
+      var btn = document.getElementById('mode' + k.charAt(0).toUpperCase() + k.slice(1));
+      if (btn) btn.classList.toggle('active', k === mode);
+      var pane = document.getElementById('pane' + k.charAt(0).toUpperCase() + k.slice(1));
+      if (pane) pane.classList.toggle('show', k === mode);
+    });
+    elCardTitle.textContent = mode === 'poker' ? d.poker : (mode === 'digit' ? d.digit : d.text);
+    elCount.textContent = mode === 'text' ? (elInput.value.length + ' / ' + MAX_LEN) : '';
+    elCount.classList.remove('over');
+    var card = document.querySelector('.card');
+    if (card) card.classList.toggle('compact', mode === 'text');
+    if (!silent) setStatus('');
+    if (mode === 'text') setTimeout(syncVh, 60);
+  }
+
+  /* ---------- 扑克 ---------- */
+  function buildSuits() {
+    var row = document.getElementById('suitRow');
+    row.textContent = '';
+    SUITS.forEach(function (s, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'suit ' + s.cls + (poker.suit === i ? ' active' : '');
+      var sym = document.createElement('span');
+      sym.className = 'sym';
+      sym.textContent = s.sym;
+      var nm = document.createElement('span');
+      nm.className = 'nm';
+      nm.textContent = suitName(i);
+      b.appendChild(sym); b.appendChild(nm);
+      b.addEventListener('click', function () {
+        poker.suit = (poker.suit === i ? -1 : i);
+        buildSuits();
+        refreshPoker();
+      });
+      row.appendChild(b);
+    });
+  }
+
+  function buildRanks() {
+    var grid = document.getElementById('rankGrid');
+    grid.textContent = '';
+    RANKS.forEach(function (r, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rank' + (poker.rank === i ? ' active' : '');
+      if (i === 10) b.classList.add('j');
+      else if (i === 11) b.classList.add('q');
+      else if (i === 12) b.classList.add('k');
+      b.textContent = r.label;
+      b.addEventListener('click', function () {
+        poker.rank = (poker.rank === i ? -1 : i);
+        buildRanks();
+        refreshPoker();
+      });
+      grid.appendChild(b);
+    });
+  }
+
+  function refreshPoker() {
+    var pickEl = document.getElementById('pokerPick');
+    var code = pokerCode();
+    var hasCard = poker.suit >= 0 && poker.rank >= 0;
+    if (hasCard) {
+      pickEl.textContent = pokerText();
+      pickEl.classList.add('on');
+    } else if (poker.suit >= 0) {
+      pickEl.textContent = suitName(poker.suit);
+      pickEl.classList.add('on');
+    } else {
+      pickEl.textContent = '—';
+      pickEl.classList.remove('on');
+    }
+    document.getElementById('pokerSend').classList.toggle('dim', !code);
+  }
+
+  /* ---------- 数字 ---------- */
+  function buildKeypad() {
+    var pad = document.getElementById('keypad');
+    pad.textContent = '';
+    var layout = ['1','2','3','4','5','6','7','8','9'];
+    layout.forEach(function (n) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'key';
+      b.textContent = n;
+      b.addEventListener('click', function () { pushDigit(n); });
+      pad.appendChild(b);
+    });
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'key fn';
+    del.textContent = d.del;
+    var holdTimer = null, held = false;
+    var holdStart = function () {
+      held = false;
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(function () {
+        held = true;
+        if (digits) {
+          digits = ''; refreshDigit();
+          setStatus(d.cleared, '');
+          setTimeout(function () {
+            if (elStatus.textContent === d.cleared) setStatus('');
+          }, 1200);
+        }
+      }, 520);
+    };
+    var holdEnd = function () { clearTimeout(holdTimer); holdTimer = null; };
+    del.addEventListener('pointerdown', holdStart);
+    del.addEventListener('pointerup', holdEnd);
+    del.addEventListener('pointercancel', holdEnd);
+    del.addEventListener('pointerleave', holdEnd);
+    del.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    del.addEventListener('click', function () {
+      if (held) { held = false; return; }
+      popDigit();
+    });
+    pad.appendChild(del);
+
+    var zero = document.createElement('button');
+    zero.type = 'button';
+    zero.className = 'key';
+    zero.textContent = '0';
+    zero.addEventListener('click', function () { pushDigit('0'); });
+    pad.appendChild(zero);
+
+    var go = document.createElement('button');
+    go.type = 'button';
+    go.className = 'key go';
+    go.textContent = d.send;
+    go.addEventListener('click', function () { doSend(digits); });
+    pad.appendChild(go);
+  }
+
+  function pushDigit(n) {
+    if (digits.length >= 24) return;
+    digits += n;
+    refreshDigit();
+  }
+  function popDigit() {
+    digits = digits.slice(0, -1);
+    refreshDigit();
+  }
+  function refreshDigit() {
+    var codeEl = document.getElementById('digitCode');
+    codeEl.textContent = digits || '—';
+    codeEl.classList.toggle('dim', !digits);
+  }
+
+  /* ---------- 发送 ---------- */
+  var busy = false;
+
+  function setBusy(b) {
+    busy = b;
+    document.getElementById('pokerSend').disabled = b;
+    document.getElementById('textSend').disabled = b;
+    document.getElementById('pokerSend').textContent = b ? d.sending : d.send;
+    document.getElementById('textSend').textContent = b ? d.sending : d.send;
+  }
+
+  function doSend(content, kind, label) {
+    var text = String(content || '').replace(/\s+$/, '');
+    if (!text) { setStatus(d.empty, 'bad'); return; }
+    if (busy) return;
+    if (!token) { setStatus(d.expired, 'bad'); setTimeout(clearAndBack, 900); return; }
+
+    setBusy(true);
+    setStatus('');
+
+    fetch(window.API_BASE + '/texts', {
+      method: 'POST',
+      cache: 'no-store',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, authHeaders(token)),
+      body: JSON.stringify({ content: text })
+    }).then(function (res) {
+      return Promise.resolve()
+        .then(function () { return res.json(); })
+        .catch(function () { return {}; })
+        .then(function (json) { return { status: res.status, ok: res.ok, data: json || {} }; });
+    }).then(function (r) {
+      if (r.status === 401 || r.status === 403) {
+        setStatus(d.expired, 'bad');
+        setTimeout(clearAndBack, 1200);
+        return;
+      }
+      if (!r.ok || r.data.success !== true) {
+        throw new Error(r.data.message || r.data.error || ('HTTP ' + r.status));
+      }
+      var now = new Date();
+      var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var hm = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+      setStatus(d.ok.replace('{t}', hm), 'ok');
+      resetAfterSend();
+    }).catch(function (err) {
+      setStatus(d.fail + (err && err.message ? ' · ' + err.message : ''), 'bad');
+    }).then(function () {
+      setBusy(false);
+    });
+  }
+
+  function resetAfterSend() {
+    if (mode === 'poker') {
+      var lastCard = (poker.suit >= 0 && poker.rank >= 0) ? { suit: poker.suit, text: pokerText() } : null;
+      poker.suit = -1; poker.rank = -1;
+      buildSuits(); buildRanks(); refreshPoker();
+      if (lastCard) {
+        var p = document.getElementById('pokerPick');
+        p.textContent = lastCard.text;
+        p.classList.add('on', 'past');
+      }
+    } else if (mode === 'digit') {
+      digits = '';
+      refreshDigit();
+    } else {
+      elInput.value = '';
+      lsDel(DRAFT_KEY);
+      elCount.textContent = '0 / ' + MAX_LEN;
+    }
+  }
+
+  /* ---------- 事件 ---------- */
+  document.getElementById('modes').addEventListener('click', function (e) {
+    var b = e.target.closest('.mode-btn');
+    if (b) applyMode(b.getAttribute('data-mode'));
+  });
+  document.getElementById('pokerSend').addEventListener('click', function () {
+    var code = pokerCode();
+    doSend(code, 'poker', pokerText());
+  });
+  document.getElementById('pokerClear').addEventListener('click', function () {
+    poker.suit = -1; poker.rank = -1;
+    buildSuits(); buildRanks(); refreshPoker();
+    setStatus('');
+  });
+  document.getElementById('textSend').addEventListener('click', function () {
+    doSend(elInput.value, 'text', '');
+  });
+  document.getElementById('textClear').addEventListener('click', function () {
+    elInput.value = ''; lsDel(DRAFT_KEY); elCount.textContent = '0 / ' + MAX_LEN; setStatus(''); elInput.focus();
+  });
+  elInput.addEventListener('input', function () {
+    lsSet(DRAFT_KEY, elInput.value);
+    if (mode === 'text') elCount.textContent = elInput.value.length + ' / ' + MAX_LEN;
+  });
+  document.getElementById('btnLang').addEventListener('click', function () {
+    lang = lang === 'zh' ? 'en' : 'zh';
+    try {
+      var raw = localStorage.getItem(CFG_KEY);
+      var obj = raw ? (JSON.parse(raw) || {}) : {};
+      obj.appLang = lang;
+      localStorage.setItem(CFG_KEY, JSON.stringify(obj));
+    } catch (e) {}
+    applyLang();
+  });
+
+  document.getElementById('btnOut').addEventListener('click', function () {
+    if (confirm(d.signOut)) clearAndBack();
+  });
+  elInput.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); doSend(elInput.value, 'text', ''); }
+  });
+
+  /* ---------- 防误触缩放：双击 / 捏合 ---------- */
+  (function () {
+    var lastT = 0, lastX = 0, lastY = 0;
+    document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+    document.addEventListener('gesturechange', function (e) { e.preventDefault(); }, { passive: false });
+    document.addEventListener('touchmove', function (e) {
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener('touchend', function (e) {
+      var t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      var now = Date.now();
+      /* 同一点位 320ms 内连点两次：拦掉第二次，避免系统双击放大 */
+      if (now - lastT < 320 && Math.abs(t.clientX - lastX) < 32 && Math.abs(t.clientY - lastY) < 32) {
+        e.preventDefault();
+        lastT = 0;
+        return;
+      }
+      lastT = now; lastX = t.clientX; lastY = t.clientY;
+    }, { passive: false });
+  })();
+
+  /* ---------- 初始化 ---------- */
+  (function boot() {
+    applyLang();
+
+    var saved = lsGet(MODE_KEY);
+    applyMode(saved || 'poker', true);
+    var draft = lsGet(DRAFT_KEY);
+    if (draft) elInput.value = draft;
+
+    if (!token) { setStatus(d.expired, 'bad'); return; }
+
+    fetch(window.API_BASE + '/texts', { method: 'GET', cache: 'no-store', headers: authHeaders(token) })
+      .then(function (res) {
+        if (res.status === 401 || res.status === 403) clearAndBack();
+      })
+      .catch(function () {});
+  })();
+</script>
+</body>
+</html>
