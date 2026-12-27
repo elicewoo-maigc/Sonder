@@ -1610,6 +1610,32 @@ body{ background-color:transparent !important; background-image:none !important;
 /* 设置页是大块浮层，必须自己铺底，否则下面首页的卡片会透出来 */
 #settings::before{ background: var(--og-bg) !important; }
 
+
+  /* --- 创意工坊：快捷指令卡 --- */
+  .ws-list{display:flex;flex-direction:column;gap:12px}
+  .ws-sc{
+    display:flex;align-items:center;gap:14px;
+    padding:16px 16px;border-radius:20px;text-decoration:none;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.10);
+    color:var(--og-ink);
+  }
+  html[data-theme="light"] .ws-sc{background:rgba(255,255,255,.86);border-color:rgba(28,24,18,.09)}
+  .ws-sc:active{transform:scale(.99)}
+  .ws-ico{
+    width:44px;height:44px;flex:0 0 auto;border-radius:13px;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(140deg,rgba(240,138,50,.30),rgba(255,182,95,.10));
+    border:1px solid rgba(240,138,50,.34);color:var(--og-2);
+  }
+  html[data-theme="light"] .ws-ico{color:var(--og-1)}
+  .ws-nm{flex:1;min-width:0;font-size:15.5px;font-weight:600;letter-spacing:.3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ws-dl{
+    flex:0 0 auto;font-size:12.5px;letter-spacing:.5px;padding:9px 15px;border-radius:999px;
+    color:#1a1206;background:var(--og-grad);
+    box-shadow:0 10px 24px -14px rgba(240,138,50,.9);
+  }
 </style>
 </head>
 <body>
@@ -1646,7 +1672,7 @@ body{ background-color:transparent !important; background-image:none !important;
           <span class="arrow">›</span>
         </button>
       </div>
-      <div class="home-credits">Concept: EliceWoo<span class="hc-sep">·</span>Produced by: No Candy Magic<span class="hc-sep">·</span>v1.0.5</div>
+      <div class="home-credits">Concept: EliceWoo<span class="hc-sep">·</span>Produced by: No Candy Magic<span class="hc-sep">·</span>v1.0.8</div>
     </div>
   </div>
 
@@ -1913,6 +1939,16 @@ body{ background-color:transparent !important; background-image:none !important;
           </div>
         </div>
         <div class="assist-display empty" id="workshopPlaceholder" data-i18n="workshop.empty">内容建设中</div>
+        <div id="workshopList" class="ws-list"></div>
+
+        <!-- 管理端入口：只在本机存过管理员密钥时出现 -->
+        <a id="workshopAdminEntry" href="./workshop-admin.html" data-i18n="workshop.adminEntry"
+           style="display:none;margin-top:16px;text-align:center;text-decoration:none;
+                  font-size:13.5px;letter-spacing:1px;padding:13px 16px;border-radius:16px;
+                  color:var(--og-2);border:1px solid rgba(240,138,50,.34);
+                  background:linear-gradient(120deg,rgba(240,138,50,.16),rgba(255,182,95,.06));">
+          进入上传（管理员）
+        </a>
       </div>
     </div>
   </div>
@@ -2332,7 +2368,7 @@ body{ background-color:transparent !important; background-image:none !important;
       'assist.received': '已接收 · {t}', 'assist.authLost': '密钥无效或已失效', 'assist.fail': '连接失败',
       'assist.baseline': '已连接 · 仅接收此后的新内容',
       'assist.tapJump': '快捷指令需一次触碰 · 轻点任意位置打开',
-      'workshop.title': '创意工坊', 'workshop.empty': '内容建设中',
+      'workshop.title': '创意工坊', 'workshop.empty': '内容建设中', 'workshop.adminEntry': '进入上传（管理员）',
       'ph.userName': '填写用户名', 'ph.userKey': '粘贴密钥',
       'set.homePage': '默认页面', 'set.none': '无', 'set.lock': '锁屏模式', 'set.kb': '键盘模式',
       'set.lockDetails': '锁屏细节', 'set.autoCopy': '自动复制密码', 'set.breathe': '主屏呼吸动画', 'set.exitAuto': '输入完自动进主屏', 'set.autoJumpUnlock': '输完密码自动跳转',
@@ -2395,7 +2431,7 @@ body{ background-color:transparent !important; background-image:none !important;
       'assist.received': 'Received · {t}', 'assist.authLost': 'Key invalid or expired', 'assist.fail': 'Connection failed',
       'assist.baseline': 'Connected · only new content will arrive',
       'assist.tapJump': 'Shortcuts needs one tap · tap anywhere to open',
-      'workshop.title': 'Workshop', 'workshop.empty': 'Coming soon',
+      'workshop.title': 'Workshop', 'workshop.empty': 'Coming soon', 'workshop.adminEntry': 'Upload (admin)',
       'ph.userName': 'Username', 'ph.userKey': 'Paste key',
       'set.homePage': 'Default Page', 'set.none': 'None', 'set.lock': 'Lock', 'set.kb': 'Keyboard',
       'set.lockDetails': 'Lock Details', 'set.autoCopy': 'Auto-copy Passcode', 'set.breathe': 'Breathing', 'set.exitAuto': 'Auto-enter Home', 'set.autoJumpUnlock': 'Jump After Passcode',
@@ -5122,8 +5158,75 @@ body{ background-color:transparent !important; background-image:none !important;
     rcvEnter();
   });
 
+  var WS_ICONS = {
+    bolt:   ['#ffc06a','#e4622c','<path d="M13 2 4.5 13.5H11l-1 8.5L19 10h-6.5z"/>'],
+    star:   ['#ffd98a','#eda22f','<path d="M12 3.6l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 10l6-.8z"/>'],
+    moon:   ['#a9b8e6','#55618f','<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'],
+    sun:    ['#ffd6a0','#f08a3a','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>'],
+    note:   ['#f7bd76','#d4772f','<path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3"/>'],
+    chat:   ['#a9bdf0','#5f74a8','<path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/>'],
+    heart:  ['#ffb0b0','#e0606e','<path d="M12 20s-7.5-4.7-7.5-9.6A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 7.5 3C19.5 15.3 12 20 12 20z"/>'],
+    spark:  ['#ffd08a','#e58a3c','<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18 15.5l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/>'],
+    clock:  ['#b6d3f0','#5d7fa8','<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'],
+    compass:['#9fe0d2','#3f8f86','<circle cx="12" cy="12" r="8.5"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/>'],
+    leaf:   ['#b6e0a4','#5d9a63','<path d="M4 20c0-8 6-14 16-14 0 10-6 16-16 14z"/><path d="M4 20c3.2-5.2 7.2-8.2 12-9.2"/>'],
+    wave:   ['#9fd0f0','#4a7fa8','<path d="M3 11c2.4-4 4.6-4 7 0s4.6 4 7 0"/><path d="M3 16.5c2.4-4 4.6-4 7 0s4.6 4 7 0"/>'],
+    wand:   ['#e0b8ee','#8f5fa8','<path d="M4 20 14 10"/><path d="M13.6 9.6 15.6 7.6l2 2-2 2z"/><path d="M18.2 13.6l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/>'],
+    kbd:    ['#d3dbe6','#7d8794','<rect x="2.6" y="7.4" width="18.8" height="9.2" rx="2.2"/><path d="M6.4 10.6h.1M9.4 10.6h.1M12.4 10.6h.1M15.4 10.6h.1M18 10.6h.1M8 13.9h8"/>'],
+    cloud:  ['#c2d6ee','#6b8aab','<path d="M7.4 18.4h9.2a3.9 3.9 0 0 0 .4-7.8 5.9 5.9 0 0 0-11.2 1.8 3.5 3.5 0 0 0 1.6 6z"/>'],
+    music:  ['#f7bfd0','#b8607a','<path d="M9 17.2V6.4l9-2v10.4"/><circle cx="6.6" cy="17.6" r="2.4"/><circle cx="15.6" cy="15.6" r="2.4"/>']
+  };
+  function wsIconTile(id) {
+    var ic = WS_ICONS[id] || WS_ICONS.bolt;
+    return '<span class="ws-ico" style="background:linear-gradient(140deg,' + ic[0] + ',' + ic[1] + ');border-color:rgba(255,255,255,.20);color:#fff">' +
+      '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + ic[2] + '</svg></span>';
+  }
+
+  function renderWorkshopList() {
+    var box = document.getElementById('workshopList');
+    var empty = document.getElementById('workshopPlaceholder');
+    if (!box || !empty) return;
+
+    var lang = 'zh';
+    try { if (typeof lockConfig !== 'undefined' && lockConfig && lockConfig.appLang === 'en') lang = 'en'; } catch (e) {}
+
+    var items = [];
+    try {
+      var d = JSON.parse(localStorage.getItem('sonder_workshop_v3') || '{}');
+      if (d && Array.isArray(d.items)) items = d.items;
+    } catch (e) {}
+
+    var list = [];
+    items.forEach(function (it) {
+      if (it.on === false) return;
+      if ((it.lang || 'zh') !== lang) return;
+      if (!it.name || !it.url) return;
+      list.push({ name: it.name, url: it.url, icon: it.icon || 'bolt' });
+    });
+
+    empty.style.display = list.length ? 'none' : '';
+    var esc = function (t) {
+      return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+      });
+    };
+    var icon = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11l-1 8.5L19 10h-6.5z"/></svg>';
+    var dlText = lang === 'en' ? 'Get' : '下载';
+    box.innerHTML = list.map(function (it) {
+      return '<a class="ws-sc" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">' +
+        wsIconTile(it.icon) +
+        '<span class="ws-nm">' + esc(it.name) + '</span>' +
+        '<span class="ws-dl">' + dlText + '</span></a>';
+    }).join('');
+  }
+
   document.getElementById('btnWorkshop').addEventListener('click', function () {
     showPage('workshopPage');
+    renderWorkshopList();
+    try {
+      var ae = document.getElementById('workshopAdminEntry');
+      if (ae) ae.style.display = localStorage.getItem('sonder_admin_key') ? 'block' : 'none';
+    } catch (e) {}
   });
   document.getElementById('workshopBackBtn').addEventListener('click', function () {
     showPage('homePage');

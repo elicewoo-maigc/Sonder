@@ -157,7 +157,7 @@
       okLogin: '登录成功，正在进入…', okReg: '注册成功，请登录',
       noToken: '登录成功但接口没返回凭证',
       tokenBad: '登录成功但凭证校验失败',
-      admin: '管理员账号请在 Neuralix 管理页登录',
+      admin: '管理员验证成功，正在进入创意工坊…',
       restoring: '本机已登录，正在进入…',
       switchReg: '注册新账号', switchLogin: '返回登录', lang: 'English',
       roleMagic: '魔术师界面', roleAssist: '助手界面',
@@ -173,7 +173,7 @@
       okLogin: 'Success! Redirecting…', okReg: 'Registered — now sign in',
       noToken: 'Logged in but no token returned',
       tokenBad: 'Token check failed',
-      admin: 'Admin account: use the Neuralix admin page',
+      admin: 'Admin verified — opening workshop…',
       restoring: 'Session found, entering…',
       switchReg: 'Register instead', switchLogin: 'Login instead', lang: '中文',
       roleMagic: 'Magician', roleAssist: 'Assistant',
@@ -455,10 +455,15 @@
         return;
       }
       if (r.data.isAdmin) {
-        setMsg(d.admin);
-        busy = false;
-        elBtn.disabled = false;
-        elBtn.textContent = DICT[lang].btnLogin;
+        /* 管理员：把这枚密钥留在本机，直接进创意工坊上传界面 */
+        try {
+          localStorage.setItem('sonder_admin_key', pass);
+          localStorage.setItem('sonder_admin_at', String(Date.now()));
+          localStorage.setItem('my_web_token', 'admin-token');
+          localStorage.setItem('my_name', name || 'admin');
+        } catch (e) {}
+        setMsg(d.admin, true);
+        setTimeout(function () { location.replace('workshop-admin.html'); }, 700);
         return;
       }
       var tk = pickWebToken(r.data);
