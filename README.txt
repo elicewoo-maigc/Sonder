@@ -1,4 +1,4 @@
-Sonder 星诗 · 正式版 v1.1.0
+Sonder 星诗 · 正式版 v1.3.1
 ================================
 
 上传方式
@@ -11,8 +11,7 @@ Sonder 星诗 · 正式版 v1.1.0
 index.html              主应用（锁屏 / 键盘 / 助手 / 创意工坊 / 设置）
 login.html              登录页（门禁：读取 my_web_token / my_entry）
 assistant.html          助手页（my_entry = assist 时跳转到这里）
-workshop-admin.html     创意工坊 · 管理终端（密钥进入，上传快捷指令，内容存本机）
-sw.js                   Service Worker（缓存 sonder-shell-v7，含自动更新）
+sw.js                   Service Worker（缓存 sonder-shell-v14，含自动更新）
 manifest.json           主应用 PWA 清单
 assistant-manifest.json 助手页 PWA 清单
 *.png                   图标（含 apple-touch 与 maskable）
@@ -39,4 +38,9 @@ Android：Chrome 打开 → 菜单 → 安装应用 / 添加到主屏幕。
    要在所有用户端显示同一批内容：在管理终端点「导出 contents.json」，
    把该文件随站点一起部署（用户端阶段接入），或后续接后端接口。
 8. 管理员登录后回首页不再被「上次登的是助手界面」弹去助手页（清掉助手入口标记）。
-9. 管理终端有独立 manifest-admin.json（start_url 指向 workshop-admin.html）与独立图标，可单独添加到桌面；退出管理端不再清掉首页登录态，首页也不再因「上次是助手」跳转。
+9. 管理终端有独立 manifest-admin.json（start_url 指向 workshop-admin.html）与独立图标，可单独添加到桌面；退出管理端不再清掉首页登录态。
+10. 登录页输入用户名 admin + 管理密钥时，直接走 /admin/list-users 核验并进管理终端（不再走 /login，避免服务器拒绝管理员登录）。
+11. 管理终端改为双模块控制台：顶部「星诗工坊 / 星曈用户」切换；星曈用户可直接在星诗控制台读列表、生成邀请码、重置设备锁、改密码、打标签、注销（走 /admin/* 接口，与星曈同一把密钥）。
+12. 控制台细化：顶部只留「星诗工坊 / 星曈用户」+ 中英文同一行（去掉标题行）；用户模块底部五个分页：新建邀请码、Neuralix 用户、Sonder 用户、账号总数、解绑用户；归属靠标签 nx / sonder（可带备注，如 nx|朋友）。
+13. 控制台顶栏改成一整行：返回 / 星诗工坊·星曈用户 / 中EN / 主题 / 退出（窄屏自适应，宽屏限制宽度）。
+14. 控制台回归星诗站点（工坊内容与用户端同域）；登录页 admin 与工坊页入口都指向本域 ./workshop-admin.html。星曈侧的独立包可不上传。

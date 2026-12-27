@@ -411,6 +411,26 @@
     elBtn.textContent = d.busy;
     setMsg('');
 
+    /* 管理员：不走 /login，直接拿管理密钥找 /list-users 核验，通过就进管理终端 */
+    if (isLogin && name.toLowerCase() === 'admin') {
+      verifyAdminKey(pass).then(function () {
+        try {
+          localStorage.setItem('sonder_admin_key', pass);
+          localStorage.setItem('sonder_admin_at', String(Date.now()));
+          localStorage.setItem('my_web_token', 'admin-token');
+          localStorage.setItem('my_name', 'admin');
+          localStorage.setItem('my_entry', 'magic');
+          localStorage.removeItem('my_assist_exp');
+        } catch (e) {}
+        setMsg(d.admin, true);
+        setTimeout(function () { location.replace('workshop-admin.html'); }, 700);
+      }).catch(function (err) {
+        busy = false; elBtn.disabled = false; elBtn.textContent = DICT[lang].btnLogin;
+        setMsg((err && err.message) || d.bad);
+      });
+      return;
+    }
+
     /* 同一台设备：先用本机票根恢复登录态，不打扰服务器 */
     if (isLogin && role === 'magic') {
       restoreTicket(name, pass).then(function (ok) {
@@ -425,6 +445,23 @@
     }
     doLogin(name, pass, invite);
   });
+
+
+  function verifyAdminKey(key) {
+    if (!window.API_BASE) return Promise.reject(new Error('接口未配置'));
+    return fetch(window.API_BASE + '/admin/list-users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ adminPassword: key })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.ok && data && data.success === true) return true;
+        var m = (data && (data.message || data.error)) || '';
+        if (!m || /admin|管理|密钥/i.test(m) === false) m = '管理员密钥不对';
+        throw new Error(m);
+      });
+    });
+  }
 
   function doLogin(name, pass, invite) {
     var d = DICT[lang];

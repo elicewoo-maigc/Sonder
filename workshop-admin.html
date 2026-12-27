@@ -217,6 +217,54 @@
   }
   .tabbar button.on .badge{background:rgba(26,18,6,.18)}
 
+
+  /* ---------- 顶部双模块 ---------- */
+  .hubbar{flex:1 1 auto;display:flex;gap:3px;min-width:0;max-width:420px;margin-right:auto;padding:3px;border-radius:12px;
+    background:rgba(255,255,255,.06);border:1px solid var(--og-line)}
+  html[data-theme="light"] .hubbar{background:rgba(255,255,255,.86)}
+  #hubTabs button{flex:1;min-width:0;padding:7px 6px;border-radius:9px;font-size:12px;letter-spacing:.2px;
+    background:transparent;border:0;color:var(--og-ink3);cursor:pointer;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  #hubTabs button.on{background:var(--og-grad);color:#1a1206;font-weight:700;
+    box-shadow:0 10px 22px -16px rgba(240,138,50,.95)}
+  .seg.wide{display:flex;padding:3px;margin-top:2px}
+  .seg.wide button{flex:1;padding:8px 6px;font-size:12.5px}
+
+  /* 用户模块五个分页 */
+  .u-pane{display:none}
+  #hubUsers .u-pane.on{display:block}
+  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{padding:14px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid var(--og-line)}
+  html[data-theme="light"] .stat{background:rgba(255,255,255,.82)}
+  .stat b{display:block;font-size:24px;font-weight:700;line-height:1.1;margin-bottom:5px}
+  .stat span{font-size:11px;color:var(--og-ink3)}
+  #uTabbar button{font-size:10.5px;padding:11px 2px;gap:0;letter-spacing:0}
+  html[data-hub="workshop"] #uTabbar{display:none!important}
+
+  /* 模块切换：工坊 / 星曈用户 */
+  html[data-hub="users"] #tabUpload,html[data-hub="users"] #tabList{display:none!important}
+  html[data-hub="users"] #tabbar{display:none!important}
+  #hubUsers{display:none}
+  html[data-hub="users"] #hubUsers{display:block}
+
+  /* 用户列表 */
+  .urow{padding:13px 14px;border-radius:16px;margin-bottom:10px;
+    background:rgba(255,255,255,.045);border:1px solid var(--og-line)}
+  html[data-theme="light"] .urow{background:rgba(255,255,255,.82)}
+  .urow .ut{display:flex;align-items:center;gap:8px;min-width:0}
+  .urow .nm{flex:1;min-width:0;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .urow .tg{font-size:10px;padding:2px 8px;border-radius:999px;flex:0 0 auto;
+    background:rgba(240,138,50,.16);color:var(--og-2);border:1px solid rgba(240,138,50,.26)}
+  .urow .st{font-size:10.5px;margin-left:auto;flex:0 0 auto;color:var(--og-ink3)}
+  .urow .st.on{color:#7fd6a4}
+  .urow .ky{font-size:10.5px;margin-top:5px;color:var(--og-ink3);word-break:break-all;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .urow .ops{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .newkey{margin-top:10px;padding:12px;border-radius:14px;font-size:12px;line-height:1.6;
+    background:rgba(240,138,50,.10);border:1px solid rgba(240,138,50,.28);word-break:break-all;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--og-ink2)}
+  .newkey .cp{margin-top:8px;font-family:inherit}
+
   .toast{
     position:fixed;left:50%;bottom:calc(var(--sab) + 92px);transform:translate(-50%,16px);
     padding:11px 18px;border-radius:14px;font-size:13px;color:#fff;
@@ -232,15 +280,16 @@
 
 <div class="topbar">
   <a class="icon-btn" href="./index.html" aria-label="返回">‹</a>
-  <span class="tb-title" id="tbTitle">创意工坊 · 管理终端</span>
-  <div class="tb-right">
-    <div class="seg" id="langSeg">
-      <button type="button" data-lang="zh" class="on">中</button>
-      <button type="button" data-lang="en">EN</button>
-    </div>
-    <button class="icon-btn" id="themeBtn" type="button" aria-label="主题">☾</button>
-    <button class="pill" id="logoutBtn" type="button">退出</button>
+  <div class="hubbar" id="hubTabs">
+    <button type="button" data-hub="workshop" class="on">星诗工坊</button>
+    <button type="button" data-hub="users">星曈用户</button>
   </div>
+  <div class="seg" id="langSeg">
+    <button type="button" data-lang="zh" class="on">中</button>
+    <button type="button" data-lang="en">EN</button>
+  </div>
+  <button class="icon-btn" id="themeBtn" type="button" aria-label="主题">☾</button>
+  <button class="pill" id="logoutBtn" type="button">退出</button>
 </div>
 
 <div class="wrap">
@@ -258,6 +307,7 @@
 
   <div id="appBox" style="display:none">
 
+    <!-- 顶部模块：星诗工坊 / 星曈用户 -->
     <!-- 界面一：上传 -->
     <section id="tabUpload">
       <div class="card">
@@ -306,6 +356,59 @@
       </div>
     </section>
 
+    <!-- 模块二：用户管理（五个分页） -->
+    <section id="hubUsers">
+
+      <!-- 新建邀请码 -->
+      <div class="card u-pane" id="uPaneNew">
+        <h2 id="uAddTitle">新建邀请码</h2>
+        <p class="sub" id="uAddSub">选归属应用，生成一串空白邀请码发给用户。</p>
+        <div class="field">
+          <span id="uAppLabel">归属</span>
+          <div class="seg wide" id="uAppSeg">
+            <button type="button" data-app="nx" class="on">Neuralix</button>
+            <button type="button" data-app="sonder">Sonder</button>
+          </div>
+        </div>
+        <div class="field">
+          <span id="uTagLabel">备注标签（可选）</span>
+          <input type="text" id="uTagInput" maxlength="24" placeholder="例如：朋友 / 测试">
+        </div>
+        <button class="btn" id="uAddBtn" type="button">生成邀请码</button>
+        <div id="uNewKey" class="newkey" style="display:none"></div>
+      </div>
+
+      <!-- Neuralix 用户 -->
+      <div class="card u-pane" id="uPaneNx">
+        <h2 id="uNxTitle">Neuralix 用户</h2>
+        <div class="count" id="uNxCount">共 0 个</div>
+        <div id="uNxBox"></div>
+      </div>
+
+      <!-- Sonder 用户 -->
+      <div class="card u-pane" id="uPaneSd">
+        <h2 id="uSdTitle">Sonder 用户</h2>
+        <div class="count" id="uSdCount">共 0 个</div>
+        <div id="uSdBox"></div>
+      </div>
+
+      <!-- 账号总数 -->
+      <div class="card u-pane" id="uPaneStats">
+        <h2 id="uStatsTitle">账号总数</h2>
+        <div class="statgrid" id="statGrid"></div>
+        <p class="sub" id="uStatsSub" style="margin-top:12px">未分配的账号可以在用户列表里用「归属」归到某个应用。</p>
+      </div>
+
+      <!-- 解绑用户 -->
+      <div class="card u-pane" id="uPaneUnbind">
+        <h2 id="uUnbindTitle">解绑用户</h2>
+        <div class="count" id="uUnbindCount">共 0 个已绑设备</div>
+        <div id="uUnbindBox"></div>
+        <button class="btn ghost" id="uRefreshBtn" type="button">刷新</button>
+      </div>
+
+    </section>
+
   </div>
 </div>
 
@@ -313,6 +416,14 @@
   <button type="button" data-tab="upload" class="on" id="tabBtnUpload">上传</button>
   <button type="button" data-tab="live" id="tabBtnLive">线上版</button>
   <button type="button" data-tab="offline" id="tabBtnOffline">下架版</button>
+</nav>
+
+<nav class="tabbar" id="uTabbar" style="display:none">
+  <button type="button" data-utab="new" class="on" id="uTabNew">新建邀请码</button>
+  <button type="button" data-utab="nx" id="uTabNx">Neuralix 用户</button>
+  <button type="button" data-utab="sd" id="uTabSd">Sonder 用户</button>
+  <button type="button" data-utab="stats" id="uTabStats">账号总数</button>
+  <button type="button" data-utab="unbind" id="uTabUnbind">解绑用户</button>
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -441,7 +552,6 @@
   function applyLang() {
     t = T[lang];
     document.documentElement.setAttribute('lang', lang === 'en' ? 'en' : 'zh-CN');
-    el('tbTitle').textContent = t.tbTitle;
     el('gateSub').textContent = t.gateSub;
     el('gateLabel').textContent = t.gateLabel;
     el('gateInput').placeholder = t.gatePh;
@@ -470,6 +580,7 @@
     });
     updatePublishLabel();
     render();
+    applyHubLang();
   }
 
   document.querySelectorAll('#langSeg button').forEach(function (b) {
@@ -561,7 +672,7 @@
   }
   function verifyKey(key) {
     if (!API_BASE) return Promise.reject(new Error('接口未配置'));
-    return fetch(API_BASE + '/list-users', {
+    return fetch(API_BASE + '/admin/list-users', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ adminPassword: key })
@@ -594,6 +705,7 @@
     } catch (e) {}
     el('appBox').style.display = 'none';
     el('tabbar').style.display = 'none';
+    el('uTabbar').style.display = 'none';
     el('gateCard').style.display = '';
     el('gateInput').value = '';
     toast(lang === 'en' ? 'Signed out' : '已退出管理员');
@@ -627,8 +739,12 @@
   function showApp() {
     el('gateCard').style.display = 'none';
     el('appBox').style.display = '';
+    el('hubTabs').style.display = '';
     el('tabbar').style.display = '';
+    el('uTabbar').style.display = '';
     showTab('upload');
+    setHub(hub, true);
+    setUTab(utab);
     updatePublishLabel();
     render();
   }
@@ -840,15 +956,301 @@
     save(); render(); toast(t.cleared);
   });
 
+
+  /* ---------- 双模块：星诗工坊 / 用户管理 ---------- */
+  var HUB_STORE = 'sonder_admin_hub';
+  var hub = 'workshop';
+  try { hub = localStorage.getItem(HUB_STORE) === 'users' ? 'users' : 'workshop'; } catch (e) {}
+
+  var UT = {
+    zh: {
+      hubWorkshop: '星诗工坊', hubUsers: '星曈用户',
+      tabNew: '新建邀请码', tabNx: 'Neuralix 用户', tabSd: 'Sonder 用户', tabStats: '账号总数', tabUnbind: '解绑用户',
+      addTitle: '新建邀请码', addSub: '选归属应用，生成一串空白邀请码发给用户。',
+      appLabel: '归属', tagLabel: '备注标签（可选）', tagPh: '例如：朋友 / 测试', addBtn: '生成邀请码',
+      nxTitle: 'Neuralix 用户', sdTitle: 'Sonder 用户', unbindTitle: '解绑用户',
+      statsTitle: '账号总数', statsSub: '未分配的账号可以在用户列表里用「归属」归到某个应用。',
+      countAll: '共 {n} 个', countBound: '共 {n} 个已绑设备',
+      statTotal: '账号总数', statBound: '已绑设备', statNx: 'Neuralix', statSd: 'Sonder', statNone: '未分配',
+      emptyNx: 'Neuralix 下还没有账号<br>去「新建邀请码」生成一个',
+      emptySd: 'Sonder 下还没有账号<br>去「新建邀请码」生成一个',
+      emptyUnbind: '没有已绑设备的用户',
+      bound: '已绑设备', unbound: '未绑定',
+      reset: '解绑', pass: '改密码', own: '归属', del: '注销', copy: '复制', copied: '已复制',
+      refresh: '刷新',
+      newKeyHint: '生成成功，把这串发给用户：',
+      resetAsk: '解除 {n} 的设备锁？', resetOk: '已解除', passAsk: '{n} 的新密码（至少 4 位）', passOk: '密码已更新，设备锁同时解除',
+      ownAsk: '输入归属：nx 朋友 / sonder 主力（留空＝未分配）', ownOk: '归属已更新',
+      delAsk: '注销 {n}？邀请码会恢复为空。', delOk: '已注销',
+      needPass: '密码至少 4 位', netErr: '网络异常：{e}', loading: '读取中…'
+    },
+    en: {
+      hubWorkshop: 'Sonder Workshop', hubUsers: 'Neuralix Users',
+      tabNew: 'New code', tabNx: 'Neuralix users', tabSd: 'Sonder users', tabStats: 'Accounts', tabUnbind: 'Unbind',
+      addTitle: 'New invite code', addSub: 'Pick the app, generate a blank invite code to send out.',
+      appLabel: 'App', tagLabel: 'Label (optional)', tagPh: 'e.g. friend / test', addBtn: 'Generate code',
+      nxTitle: 'Neuralix users', sdTitle: 'Sonder users', unbindTitle: 'Unbind users',
+      statsTitle: 'Accounts', statsSub: 'Unassigned accounts can be moved with “App” in the user lists.',
+      countAll: '{n} users', countBound: '{n} with a device',
+      statTotal: 'Total', statBound: 'Device bound', statNx: 'Neuralix', statSd: 'Sonder', statNone: 'Unassigned',
+      emptyNx: 'No Neuralix accounts yet<br>Create one under “New code”',
+      emptySd: 'No Sonder accounts yet<br>Create one under “New code”',
+      emptyUnbind: 'No user has a bound device',
+      bound: 'Device bound', unbound: 'Unbound',
+      reset: 'Unbind', pass: 'Set password', own: 'App', del: 'Revoke', copy: 'Copy', copied: 'Copied',
+      refresh: 'Refresh',
+      newKeyHint: 'Created — send this to the user:',
+      resetAsk: 'Remove the device lock for {n}?', resetOk: 'Unbound', passAsk: 'New password for {n} (4+ chars)', passOk: 'Password updated, device lock cleared',
+      ownAsk: 'Set app & label: nx friend / sonder main (empty = unassigned)', ownOk: 'Updated',
+      delAsk: 'Revoke {n}? The invite code becomes blank again.', delOk: 'Revoked',
+      needPass: 'Password needs 4+ characters', netErr: 'Network error: {e}', loading: 'Loading…'
+    }
+  };
+  function ut() { return UT[lang] || UT.zh; }
+
+  /* ---------- 归属标签：nx / sonder(可选 | 备注) ---------- */
+  function tagParse(tag) {
+    var v = String(tag || '').trim();
+    var m = v.match(/^(nx|sonder)\b[|:\s]*(.*)$/i);
+    if (m) return { app: m[1].toLowerCase(), label: (m[2] || '').trim() };
+    return { app: '', label: v };
+  }
+  function tagMake(app, label) {
+    if (!app) return label || '';
+    return label ? app + '|' + label : app;
+  }
+
+  function setHub(h, quiet) {
+    hub = (h === 'users') ? 'users' : 'workshop';
+    try { localStorage.setItem(HUB_STORE, hub); } catch (e) {}
+    document.documentElement.setAttribute('data-hub', hub);
+    document.querySelectorAll('#hubTabs button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-hub') === hub);
+    });
+    applyHubLang();
+    window.scrollTo(0, 0);
+    if (hub === 'users') { loadUsers(); }
+  }
+  document.querySelectorAll('#hubTabs button').forEach(function (b) {
+    b.addEventListener('click', function () { setHub(b.getAttribute('data-hub')); });
+  });
+
+  function applyHubLang() {
+    var u = ut();
+    var b1 = document.querySelector('#hubTabs [data-hub="workshop"]');
+    var b2 = document.querySelector('#hubTabs [data-hub="users"]');
+    if (b1) b1.textContent = u.hubWorkshop;
+    if (b2) b2.textContent = u.hubUsers;
+    el('uTabNew').textContent = u.tabNew;
+    el('uTabNx').textContent = u.tabNx;
+    el('uTabSd').textContent = u.tabSd;
+    el('uTabStats').textContent = u.tabStats;
+    el('uTabUnbind').textContent = u.tabUnbind;
+    el('uAddTitle').textContent = u.addTitle;
+    el('uAddSub').textContent = u.addSub;
+    el('uAppLabel').textContent = u.appLabel;
+    el('uTagLabel').textContent = u.tagLabel;
+    el('uTagInput').placeholder = u.tagPh;
+    el('uAddBtn').textContent = u.addBtn;
+    el('uNxTitle').textContent = u.nxTitle;
+    el('uSdTitle').textContent = u.sdTitle;
+    el('uStatsTitle').textContent = u.statsTitle;
+    el('uStatsSub').textContent = u.statsSub;
+    el('uUnbindTitle').textContent = u.unbindTitle;
+    el('uRefreshBtn').textContent = u.refresh;
+    renderUsers();
+  }
+
+  /* ---------- 用户分页 ---------- */
+  var UTAB_STORE = 'sonder_admin_utab';
+  var utab = 'new';
+  try {
+    var sUt = localStorage.getItem(UTAB_STORE);
+    if (sUt === 'nx' || sUt === 'sd' || sUt === 'stats' || sUt === 'unbind') utab = sUt;
+  } catch (e) {}
+  var PANES = { new: 'uPaneNew', nx: 'uPaneNx', sd: 'uPaneSd', stats: 'uPaneStats', unbind: 'uPaneUnbind' };
+  function setUTab(name) {
+    if (!PANES[name]) name = 'new';
+    utab = name;
+    try { localStorage.setItem(UTAB_STORE, name); } catch (e) {}
+    Object.keys(PANES).forEach(function (k) {
+      el(PANES[k]).classList.toggle('on', k === name);
+    });
+    document.querySelectorAll('#uTabbar button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-utab') === name);
+    });
+    window.scrollTo(0, 0);
+    if (name !== 'new') loadUsers();
+  }
+  document.querySelectorAll('#uTabbar button').forEach(function (b) {
+    b.addEventListener('click', function () { setUTab(b.getAttribute('data-utab')); });
+  });
+
+  /* ---------- 星曈用户接口 ---------- */
+  function adminPost(path, body) {
+    var payload = body || {};
+    payload.adminPassword = getKey();
+    return fetch(API_BASE + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.ok && data && data.success === true) return data;
+        throw new Error((data && (data.message || data.error)) || ('HTTP ' + res.status));
+      });
+    });
+  }
+
+  function esc(x) {
+    return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  var USERS = [];
+  function loadUsers() {
+    var u = ut();
+    el('uNxCount').textContent = u.loading;
+    adminPost('/admin/list-users').then(function (d) {
+      USERS = Array.isArray(d.users) ? d.users : [];
+      renderUsers();
+    }).catch(function (err) {
+      el('uNxCount').textContent = '';
+      toast(err.message || u.netErr.replace('{e}', ''), true);
+    });
+  }
+
+  function rowHtml(x) {
+    var u = ut(), tg = tagParse(x.tag);
+    var nm = x.owner_name || (lang === 'en' ? 'Blank code' : '空白邀请码');
+    var bound = !!(x.web_token && x.web_token !== 'null');
+    var appChip = tg.app === 'nx' ? 'Neuralix' : (tg.app === 'sonder' ? 'Sonder' : '');
+    return '<div class="urow">' +
+      '<div class="ut"><span class="nm">' + esc(nm) + '</span>' +
+      (appChip ? '<span class="tg app">' + appChip + '</span>' : '') +
+      (tg.label ? '<span class="tg">' + esc(tg.label) + '</span>' : '') +
+      '<span class="st' + (bound ? ' on' : '') + '">' + (bound ? u.bound : u.unbound) + '</span></div>' +
+      '<div class="ky">' + esc(x.key_string || '') + '</div>' +
+      '<div class="ops">' +
+      (bound ? '<button class="mini" data-act="reset" data-u="' + esc(x.owner_name || '') + '">' + u.reset + '</button>' : '') +
+      (x.owner_name ? '<button class="mini" data-act="pass" data-u="' + esc(x.owner_name) + '">' + u.pass + '</button>' +
+        '<button class="mini" data-act="del" data-u="' + esc(x.owner_name) + '">' + u.del + '</button>' : '') +
+      '<button class="mini" data-act="own" data-k="' + esc(x.key_string || '') + '" data-u="' + esc(nm) + '" data-tag="' + esc(x.tag || '') + '">' + u.own + '</button>' +
+      '</div></div>';
+  }
+
+  function fillBox(id, list, emptyText, countId, countTpl) {
+    var box = el(id); if (!box) return;
+    if (countId) el(countId).textContent = countTpl.replace('{n}', String(list.length));
+    box.innerHTML = list.length ? list.map(rowHtml).join('') : '<div class="empty">' + emptyText + '</div>';
+  }
+
+  function renderUsers() {
+    var u = ut();
+    var nx = USERS.filter(function (x) { return tagParse(x.tag).app === 'nx'; });
+    var sd = USERS.filter(function (x) { return tagParse(x.tag).app === 'sonder'; });
+    var bound = USERS.filter(function (x) { return !!(x.web_token && x.web_token !== 'null'); });
+    fillBox('uNxBox', nx, u.emptyNx, 'uNxCount', u.countAll);
+    fillBox('uSdBox', sd, u.emptySd, 'uSdCount', u.countAll);
+    fillBox('uUnbindBox', bound, u.emptyUnbind, 'uUnbindCount', u.countBound);
+    var none = USERS.length - nx.length - sd.length;
+    var grid = el('statGrid');
+    if (grid) {
+      grid.innerHTML = [
+        [USERS.length, u.statTotal], [bound.length, u.statBound],
+        [nx.length, u.statNx], [sd.length, u.statSd], [none, u.statNone]
+      ].map(function (p) {
+        return '<div class="stat"><b>' + p[0] + '</b><span>' + p[1] + '</span></div>';
+      }).join('');
+    }
+  }
+
+  function bindUserBox(id) {
+    el(id).addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      var u = ut(), act = btn.getAttribute('data-act'), name = btn.getAttribute('data-u') || '';
+      var done = function (msg) { toast(msg || 'OK'); loadUsers(); };
+      var fail = function (err) { toast(err.message || u.netErr.replace('{e}', ''), true); };
+      if (act === 'reset') {
+        if (!confirm(u.resetAsk.replace('{n}', name))) return;
+        adminPost('/admin/reset-user', { username: name }).then(function () { done(u.resetOk); }, fail);
+      } else if (act === 'pass') {
+        var np = prompt(u.passAsk.replace('{n}', name), '');
+        if (np == null) return;
+        if (String(np).length < 4) { toast(u.needPass, true); return; }
+        adminPost('/admin/set-password', { username: name, newPassword: np }).then(function () { done(u.passOk); }, fail);
+      } else if (act === 'del') {
+        if (!confirm(u.delAsk.replace('{n}', name))) return;
+        adminPost('/admin/delete-user', { username: name }).then(function () { done(u.delOk); }, fail);
+      } else if (act === 'own') {
+        var key = btn.getAttribute('data-k') || '';
+        var cur = btn.getAttribute('data-tag') || '';
+        var v = prompt(u.ownAsk, cur);
+        if (v == null) return;
+        var parts = String(v).trim().split(/\s+/);
+        var app = '', label = String(v).trim();
+        if (parts[0] && /^(nx|sonder)$/i.test(parts[0])) {
+          app = parts[0].toLowerCase();
+          label = parts.slice(1).join(' ').trim();
+        }
+        adminPost('/admin/set-tag', { key: key, tag: tagMake(app, label) }).then(function () { done(u.ownOk); }, fail);
+      }
+    });
+  }
+  ['uNxBox', 'uSdBox', 'uUnbindBox'].forEach(bindUserBox);
+
+  el('uRefreshBtn').addEventListener('click', function () { loadUsers(); });
+
+  /* 新建邀请码 */
+  var newApp = 'nx';
+  document.querySelectorAll('#uAppSeg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      newApp = b.getAttribute('data-app') === 'sonder' ? 'sonder' : 'nx';
+      document.querySelectorAll('#uAppSeg button').forEach(function (x) {
+        x.classList.toggle('on', x.getAttribute('data-app') === newApp);
+      });
+    });
+  });
+
+  el('uAddBtn').addEventListener('click', function () {
+    var u = ut(), btn = this;
+    var label = String(el('uTagInput').value || '').trim();
+    btn.disabled = true;
+    adminPost('/admin/add-user', { tag: tagMake(newApp, label) }).then(function (d) {
+      var key = d.key_string || '';
+      el('uTagInput').value = '';
+      var box = el('uNewKey');
+      box.style.display = '';
+      box.innerHTML = esc(u.newKeyHint) + '<br><b>' + esc(key) + '</b>' +
+        '<div class="cp"><button class="mini" data-act="copy" data-k="' + esc(key) + '">' + u.copy + '</button></div>';
+    }).catch(function (err) {
+      toast(err.message || u.netErr.replace('{e}', ''), true);
+    }).then(function () { btn.disabled = false; });
+  });
+
+  el('uNewKey').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-copy],button[data-act="copy"]');
+    if (!btn) return;
+    var txt = btn.getAttribute('data-k') || '';
+    try { navigator.clipboard.writeText(txt); } catch (e2) {}
+    toast(ut().copied);
+  });
+
   /* ---------- 启动 ---------- */
   applyTheme();
   applyLang();
   renderIconPicker();
+  setUTab(utab);
   if (getKey()) showApp();
   else {
     el('gateCard').style.display = '';
     el('appBox').style.display = 'none';
+    el('hubTabs').style.display = 'none';
     el('tabbar').style.display = 'none';
+    el('uTabbar').style.display = 'none';
+    el('hubTabs').style.display = 'none';
   }
 })();
 </script>
