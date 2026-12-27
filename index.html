@@ -12,33 +12,75 @@
   } catch (e) { location.replace('login.html'); }
 })();
 </script>
-<script>
-/* 安全区测算：主屏/standalone 下状态栏会压住内容，这里兜一层 */
-(function () {
-  try {
-    var el = document.createElement('div');
-    el.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;' +
-      'padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);';
-    document.documentElement.appendChild(el);
-    var cs = getComputedStyle(el);
-    var sat = parseFloat(cs.paddingTop) || 0;
-    var sab = parseFloat(cs.paddingBottom) || 0;
-    document.documentElement.removeChild(el);
-    /* 和 Neuralix 保持一致：只用系统给的安全区，不再自行兜底，
-       否则状态栏不透明时系统已让开的位置会被重复计算 */
-    document.documentElement.style.setProperty('--sat', sat + 'px');
-    document.documentElement.style.setProperty('--sab', sab + 'px');
-  } catch (e) {}
-})();
-</script>
 <meta charset="UTF-8">
 <!-- This site is hosted on Netlify. Anyone can build and deploy a site
      like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=cffe1d81-6890-429f-8b3d-c77630781128
      Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta id="colorSchemeMeta" name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+/* 补回 iOS 全屏少算的那一条：innerHeight 比整屏少一截时，把整屏高度写成 --app-h */
+(function () {
+  function calc() {
+    try {
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden';
+      (document.body || document.documentElement).appendChild(d);
+      var sat = Math.round(parseFloat(getComputedStyle(d).paddingTop) || 0);
+      d.remove();
+      var ih = Math.round(window.innerHeight);
+      var sh = Math.round(window.screen.height);
+      var gap = sh - ih;
+      /* 只在「差额像一条状态栏/安全区」时补，避免误伤浏览器内带工具栏的情况 */
+      if (gap > 0 && gap <= Math.max(sat + 6, 120)) {
+        document.documentElement.style.setProperty('--app-h', sh + 'px');
+        document.documentElement.style.setProperty('--nx-full-h', sh + 'px');
+        document.documentElement.classList.add('sd-full');
+      } else {
+        document.documentElement.style.removeProperty('--app-h');
+        document.documentElement.classList.remove('sd-full');
+      }
+    } catch (e) {}
+  }
+  if (document.body) calc(); else document.addEventListener('DOMContentLoaded', calc);
+  window.addEventListener('load', calc);
+  window.addEventListener('resize', calc);
+  window.addEventListener('orientationchange', function () { setTimeout(calc, 300); });
+})();
+</script>
+<script>
+/* 安全区：viewport meta 之后再测，否则 env() 读到 0（昨天全屏错位的根因） */
+(function () {
+  function measure() {
+    try {
+      var el = document.createElement('div');
+      el.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;' +
+        'padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);';
+      document.documentElement.appendChild(el);
+      var cs = getComputedStyle(el);
+      var sat = parseFloat(cs.paddingTop) || 0;
+      var sab = parseFloat(cs.paddingBottom) || 0;
+      document.documentElement.removeChild(el);
+      /* 主屏 PWA 有时 env() 读到 0，但状态栏照样压在内容上：
+         这时用「整屏高 − 视口高」当兜底，差额像一条状态栏才采纳 */
+      var gap = Math.round(window.screen.height) - Math.round(window.innerHeight);
+      if (!sat && gap >= 40 && gap <= 96) sat = gap;
+      if (!sab && gap >= 40 && gap <= 96) sab = 0;
+      document.documentElement.style.setProperty('--sat', sat + 'px');
+      document.documentElement.style.setProperty('--sab', sab + 'px');
+    } catch (e) {}
+  }
+  measure();
+  document.addEventListener('DOMContentLoaded', measure);
+  window.addEventListener('load', measure);
+  window.addEventListener('resize', measure);
+  window.addEventListener('orientationchange', function () { setTimeout(measure, 300); });
+})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sonder">
-<meta id="statusBarMeta" name="apple-mobile-web-app-status-bar-style" content="default">
+<meta id="statusBarMeta" name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta id="themeColorMeta" name="theme-color" content="#000000">
 <title>Sonder星诗</title>
 <link rel="icon" type="image/png" sizes="192x192" href="./sonder-192.png">
@@ -73,17 +115,38 @@
   .font-stencil { font-family: "SF Pro Stencil", -apple-system, BlinkMacSystemFont, sans-serif; }
   .font-slab { font-family: "SF Slab", ui-slab, serif; }
 
+  /* 根节点：照星曈 nx-app.css 的做法
+     iOS 主屏全屏下，「不可滚动」的文档会被当成静态面板，视口只给到「整屏 − 状态栏」，
+     底下那一条就被系统填成纯色 → 壁纸看起来被切了一刀。文档可滚动时才拿到整屏高度。 */
   html, body {
-    height: 100%; width: 100%; margin: 0; padding: 0;
+    margin: 0; padding: 0;
+    position: static; width: auto; max-width: none; height: auto;
+    overflow: visible;
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
-    background-color: #000; color: #fff; overflow: hidden;
-    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    color: #fff;
     -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
   }
+  html {
+    background-color: #000;
+    overflow-y: auto; overflow-x: hidden;
+  }
+  body {
+    /* 默认比视口高 1px（文档可滚动）；iOS 少给一条时用实测整屏高 */
+    /* 永远比视口高 1px：文档保持可滚动，iOS 才会把整屏给出来 */
+    min-height: 100vh;
+    min-height: calc(100dvh + 1px);
+    min-height: calc(var(--nx-full-h, 100dvh) + 1px);
+    background: transparent;
+  }
+  html::-webkit-scrollbar { width: 0; height: 0; }
+  html { scrollbar-width: none; }
   input, select, textarea, button { font-size: 16px !important; font-family: inherit; }
 
   .app-page {
-    position: fixed; inset: 0; z-index: 1;
+    position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; height: 100vh;
+    height: var(--nx-full-h, 100dvh); height: var(--app-h, 100dvh);
+    z-index: 1;
     opacity: 0; visibility: hidden; transform: translateY(12px);
     transition: opacity .26s ease, transform .28s ease, visibility .26s;
   }
@@ -93,7 +156,7 @@
   #homePage {
     background: #000; z-index: 2;
     display: flex; align-items: flex-start; justify-content: center;
-    padding: calc(var(--sat, env(safe-area-inset-top)) + 18px) 16px calc(var(--sab, env(safe-area-inset-bottom)) + 24px);
+    padding: max(calc(env(safe-area-inset-top) + 18px), 58px) 16px max(calc(env(safe-area-inset-bottom) + 24px), 46px);
   }
   .home-wrap {
     width: 400px; max-width: 100%; text-align: center;
@@ -174,7 +237,7 @@
     font-variant-numeric: tabular-nums;
   }
   .lock-buttons {
-    position: absolute; bottom: calc(env(safe-area-inset-bottom) + var(--btn-bottom));
+    position: absolute; bottom: max(calc(env(safe-area-inset-bottom) + var(--btn-bottom)), 44px);
     left: 0; width: 100%; display: flex; justify-content: space-between; padding: 0 35px; z-index: 10;
   }
   .circle-btn {
@@ -332,13 +395,17 @@
   .blank-page { background: #000; }
   #keyboardPage.active { display: flex; justify-content: center; }
   .kb-scroll {
-    width: 100%; max-height: 100vh; overflow-y: auto;
-    display: flex; align-items: center; justify-content: center;
-    padding: 64px 16px 32px;
+    width: 100%; height: 100%; max-height: 100%; overflow-y: auto;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start;
+    /* 顶部让出返回键的高度，内容从返回键下方开始，长卡片不会再压到按钮 */
+    padding: calc(env(safe-area-inset-top) + 66px) 16px max(calc(env(safe-area-inset-bottom) + 32px), 46px);
     -webkit-overflow-scrolling: touch;
   }
+  /* 内容短时居中，内容比屏幕高时自动贴顶（auto 边距在溢出时会归零），不会再压到返回键 */
+  .kb-scroll > .kb-card { margin-top: auto; margin-bottom: auto; }
   .kb-back-btn {
-    position: fixed; top: max(14px, env(safe-area-inset-top)); left: 14px;
+    position: fixed; top: max(calc(env(safe-area-inset-top) + 10px), 52px); left: 14px;
     z-index: 40;
     display: flex; align-items: center; gap: 6px;
     padding: 9px 15px 9px 11px;
@@ -503,7 +570,8 @@
 
   /* ================= 设置面板（全屏 · 四大分区） ================= */
   #settings {
-    position: fixed; inset: 0;
+    position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; height: 100vh;
+    height: var(--nx-full-h, 100dvh); height: var(--app-h, 100dvh);
     display: flex; flex-direction: column;
     z-index: 99999; background: #000;
     transform: translateX(100%);
@@ -519,7 +587,7 @@
   /* 顶部导航 */
   .ios-nav-header {
     display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-    padding: calc(var(--sat, env(safe-area-inset-top)) + 12px) 16px 12px;
+    padding: max(calc(env(safe-area-inset-top) + 12px), 54px) 16px 12px;
     border-bottom: 1px solid rgba(255,255,255,.1);
     background: #000; flex-shrink: 0;
   }
@@ -1387,6 +1455,161 @@ button.kb-ghost{
 .assist-chip .dot{ background:#8a7466 !important; box-shadow:none !important; }
 .assist-chip.ok .dot, .assist-chip.live .dot{ background:#3ddc97 !important; box-shadow:0 0 8px rgba(61,220,151,.7) !important; }
 
+/* ==================== SONDER GLASS · 浅色主题（手感控制台浅色） ==================== */
+html[data-theme="light"]{
+  color-scheme: light;
+  --og-1:#d1691a; --og-2:#ef9d55; --og-3:#b4550f; --og-4:#f7cfae;
+  --og-grad: linear-gradient(110deg,#d1691a 0%,#ef9d55 100%);
+  --og-grad-tile: linear-gradient(145deg,#ffe0c6 0%,#e9a06a 100%);
+  --og-grad-soft: linear-gradient(145deg,rgba(255,224,198,.98),rgba(233,160,106,.95));
+  --og-glass: rgba(255,255,255,.82);
+  --og-glass-2: rgba(255,255,255,.92);
+  --og-line: rgba(12,16,24,.10);
+  --og-line-o: rgba(209,105,26,.26);
+  --og-ink:#161a22; --og-ink2:rgba(22,26,34,.82); --og-muted:rgba(22,26,34,.56); --og-faint:rgba(22,26,34,.38);
+  --og-shadow: 0 20px 44px -30px rgba(40,30,20,.42), inset 0 1px 0 rgba(255,255,255,.95);
+  --og-tint: rgba(209,105,26,.10);
+  --og-bg:
+    radial-gradient(circle at 8% 6%, rgba(255,186,122,.20) 0, rgba(255,166,96,.08) 28%, transparent 58%),
+    radial-gradient(circle at 94% 96%, rgba(150,175,255,.14) 0, rgba(124,152,255,.05) 32%, transparent 60%),
+    #faf8f5;
+}
+html[data-theme="light"]{ background:#faf8f5 !important; }
+html[data-theme="light"] body{ background-color:#faf8f5 !important; color:#161a22; }
+html[data-theme="light"] #homePage,
+html[data-theme="light"] #keyboardPage,
+html[data-theme="light"] #assistantPage,
+html[data-theme="light"] #workshopPage,
+html[data-theme="light"] .blank-page{
+  background-color:#faf8f5 !important;
+  background-image: var(--og-bg) !important;
+}
+html[data-theme="light"] #settings{ background:#faf8f5 !important; }
+html[data-theme="light"] #settings::before{ background: var(--og-bg); }
+
+/* 首页 */
+html[data-theme="light"] .home-title{
+  background-image: linear-gradient(90deg,#c25a12 0%,#e08a3c 52%,#b4550f 100%);
+  filter: drop-shadow(0 2px 8px rgba(209,105,26,.16));
+}
+html[data-theme="light"] .menu-item .ico{
+  background: linear-gradient(145deg,#ffe7d4 0%,#f0b78c 100%) !important;
+  border-color: rgba(209,105,26,.22) !important;
+  color:#b4550f !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.92), 0 8px 16px -12px rgba(120,70,30,.5) !important;
+}
+html[data-theme="light"] .menu-item::after,
+html[data-theme="light"] .kb-card::after{
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.96), transparent);
+}
+html[data-theme="light"] .kb-back-btn,
+html[data-theme="light"] #settings .nav-btn.back-btn{
+  background: rgba(255,255,255,.86) !important;
+  box-shadow: 0 8px 20px -16px rgba(40,30,20,.55) !important;
+}
+html[data-theme="light"] #settings .ios-nav-header{ background: rgba(255,255,255,.84) !important; }
+html[data-theme="light"] #settings .menu-section.active{
+  background:
+    linear-gradient(158deg, rgba(255,190,128,.16) 0%, rgba(255,164,92,.05) 55%, rgba(255,255,255,0) 100%),
+    rgba(255,255,255,.94) !important;
+  border-color: var(--og-line-o) !important;
+  box-shadow: var(--og-shadow) !important;
+}
+html[data-theme="light"] #settings .ios-category{ border-color: rgba(12,16,24,.08) !important; }
+html[data-theme="light"] .ios-btn{
+  background:#fff !important; border-color: rgba(12,16,24,.12) !important; color:#161a22 !important;
+}
+html[data-theme="light"] .ios-btn.primary{
+  background: var(--og-grad) !important; border-color: transparent !important; color:#fff !important;
+  box-shadow: 0 8px 20px -14px rgba(209,105,26,.7) !important;
+}
+html[data-theme="light"] .ios-select{
+  background:#fff !important; color:#161a22 !important; border-color: rgba(12,16,24,.12) !important;
+}
+html[data-theme="light"] .set-brand{
+  background-image: linear-gradient(90deg,#c25a12,#e08a3c,#b4550f);
+}
+
+/* 表单 / 分段 / 开关 */
+html[data-theme="light"] .ios-text-input,
+html[data-theme="light"] .lq-lib-select,
+html[data-theme="light"] .ios-row .ios-text-input,
+html[data-theme="light"] .ios-row .segmented-control{
+  background-color:#fff !important;
+  color:#161a22 !important;
+  border-color: rgba(12,16,24,.10) !important;
+}
+html[data-theme="light"] .ios-text-input::placeholder{ color: rgba(22,26,34,.32) !important; }
+html[data-theme="light"] .segmented-control{ background: rgba(12,16,24,.05) !important; }
+html[data-theme="light"] .segmented-control label{ color: rgba(22,26,34,.62) !important; }
+html[data-theme="light"] .segmented-control label:has(input:checked){ color:#fff !important; }
+html[data-theme="light"] .switch{ background: rgba(12,16,24,.16) !important; }
+html[data-theme="light"] .switch .knob{ background:#fff !important; box-shadow: 0 1px 3px rgba(0,0,0,.18) !important; }
+html[data-theme="light"] .switch.on{ background: var(--og-grad) !important; }
+html[data-theme="light"] .ios-row{ border-bottom-color: rgba(12,16,24,.07) !important; }
+html[data-theme="light"] .menu-card-arrow,
+html[data-theme="light"] #settings .ios-category-toggle .caret{ background: rgba(12,16,24,.04) !important; }
+html[data-theme="light"] #settings .ios-category.open .ios-category-toggle{ border-bottom-color: rgba(12,16,24,.07) !important; }
+
+/* 键盘 / 助手卡片里的浅底控件 */
+html[data-theme="light"] .kb-map-toggle,
+html[data-theme="light"] .assist-chip,
+html[data-theme="light"] .lq-map-toggle,
+html[data-theme="light"] .kb-quick-btn,
+html[data-theme="light"] .lq-quick-btn,
+html[data-theme="light"] .assist-display{ background: rgba(255,255,255,.88) !important; }
+html[data-theme="light"] .kb-quick-btn .qb-value,
+html[data-theme="light"] .lq-quick-btn .qb-value,
+html[data-theme="light"] .kb-map-preview .result,
+html[data-theme="light"] .kb-cd-text b{ color:#161a22 !important; }
+html[data-theme="light"] .kb-map-switch,
+html[data-theme="light"] .lq-map-switch{ background: rgba(12,16,24,.10) !important; }
+html[data-theme="light"] .kb-map-switch::after,
+html[data-theme="light"] .lq-map-switch::after{ background:#fff !important; }
+html[data-theme="light"] .kb-slot{
+  background:#fff !important; color:#161a22 !important;
+  border-color: rgba(12,16,24,.12) !important;
+}
+html[data-theme="light"] .kb-slot.filled{
+  background: var(--og-grad) !important; color:#fff !important;
+  border-color: transparent !important;
+  box-shadow: 0 8px 18px -12px rgba(209,105,26,.7) !important;
+}
+html[data-theme="light"] .kb-progress{ background: rgba(12,16,24,.07) !important; }
+html[data-theme="light"] button.kb-ghost{ background:#fff !important; }
+html[data-theme="light"] .kb-quick-row{ border-top-color: rgba(12,16,24,.07) !important; }
+
+/* 全屏铺满后，锁屏日期与时钟都要让开状态栏 / 灵动岛（容器不给安全区时用 56/88 兜底） */
+#lockDate{
+  top: max(calc(env(safe-area-inset-top) + var(--date-top)), 56px);
+}
+#lockTime{
+  top: max(calc(env(safe-area-inset-top) + var(--time-top)), 88px);
+}
+
+/* 锁屏：密码页已由 .light-mode 接管，这里补时钟页 */
+html[data-theme="light"] .screen-bg::after{ background: rgba(255,255,255,.30); }
+html[data-theme="light"] .screen-bg.light-mode::after{ background: rgba(255,255,255,.30); }
+
+/* ===== 整屏铺底（星曈做法）：底色画在画布 html 上，页面本身全部透明 =====
+   即使某个页面盒子比屏幕短，底下接的也是同一张渐变，不可能冒出第二种颜色的“框” */
+html{
+  background-color:#000;
+  background-image: var(--og-bg);
+  background-size:100% 100%;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+}
+html[data-theme="light"]{ background-color:#f7f3ed; }
+body{ background-color:transparent !important; background-image:none !important; }
+#homePage, #keyboardPage, #assistantPage, #workshopPage, #lockPage,
+.blank-page, #screen, #mainscreen{
+  background-color:transparent !important;
+  background-image:none !important;
+}
+/* 设置页是大块浮层，必须自己铺底，否则下面首页的卡片会透出来 */
+#settings::before{ background: var(--og-bg) !important; }
+
 </style>
 </head>
 <body>
@@ -1423,7 +1646,7 @@ button.kb-ghost{
           <span class="arrow">›</span>
         </button>
       </div>
-      <div class="home-credits">Concept: EliceWoo<span class="hc-sep">·</span>Produced by: No Candy Magic<span class="hc-sep">·</span>v1.0.0</div>
+      <div class="home-credits">Concept: EliceWoo<span class="hc-sep">·</span>Produced by: No Candy Magic<span class="hc-sep">·</span>v1.0.5</div>
     </div>
   </div>
 
@@ -1780,6 +2003,13 @@ button.kb-ghost{
                 </div>
               </div>
               <div class="ios-row col">
+                <span data-i18n="set.theme">外观模式</span>
+                <div class="segmented-control">
+                  <label data-i18n="set.light"><input type="radio" name="appTheme" value="light">浅色</label>
+                  <label data-i18n="set.dark"><input type="radio" name="appTheme" value="dark">深色</label>
+                </div>
+              </div>
+              <div class="ios-row col">
                 <span data-i18n="set.lang">语言</span>
                 <div class="segmented-control">
                   <label><input type="radio" name="appLang" value="zh" checked>简体中文</label>
@@ -1797,6 +2027,7 @@ button.kb-ghost{
               <div class="ios-row"><span data-i18n="set.autoCopy">自动复制密码</span><div id="autoSwitch" class="switch on"><div class="knob"></div></div></div>
               <div class="ios-row"><span data-i18n="set.breathe">主屏呼吸动画</span><div id="breatheSwitch" class="switch on"><div class="knob"></div></div></div>
               <div class="ios-row"><span data-i18n="set.exitAuto">输入完自动进主屏</span><div id="exitSwitch" class="switch on"><div class="knob"></div></div></div>
+              <div class="ios-row"><span data-i18n="set.autoJumpUnlock">输完密码自动跳转</span><div id="autoJumpSwitch" class="switch on"><div class="knob"></div></div></div>
             </div>
           </div>
         </div>
@@ -2024,7 +2255,8 @@ button.kb-ghost{
       dynamicDigits: 6,
       jumpArea: { x: 100, y: 100, width: 200, height: 80 },
       lockJumpSeconds: 3,
-      autoJumpSeconds: 5
+      autoJumpSeconds: 5,
+      autoJumpOnUnlock: true
     }
   };
 
@@ -2037,9 +2269,26 @@ button.kb-ghost{
   ['title', 'emergency', 'delete'].forEach(function(k) {
     if (lockConfig.customTexts[k] === LEGACY_TEXTS[k]) lockConfig.customTexts[k] = '';
   });
-  if (!lockConfig.mainScreenBehavior) lockConfig.mainScreenBehavior = Object.assign({}, lockDefaults.mainScreenBehavior);
+  lockConfig.mainScreenBehavior = Object.assign({}, lockDefaults.mainScreenBehavior, lockConfig.mainScreenBehavior || {});
   if (!lockConfig.mainScreenBehavior.jumpArea) lockConfig.mainScreenBehavior.jumpArea = Object.assign({}, lockDefaults.mainScreenBehavior.jumpArea);
   if (!lockConfig.layout) lockConfig.layout = Object.assign({}, lockDefaults.layout);
+
+  /* ================= 外观模式：浅色 / 深色 ================= */
+  var THEME_KEY = 'sonder_theme';
+  function readTheme() {
+    try { var v = localStorage.getItem(THEME_KEY); if (v === 'light' || v === 'dark') return v; } catch(e) {}
+    return 'dark';
+  }
+  function writeTheme(t) { try { localStorage.setItem(THEME_KEY, t); } catch(e) {} }
+  function setAppTheme(t) {
+    if (t !== 'light' && t !== 'dark') t = 'dark';
+    writeTheme(t);
+    lockConfig.appTheme = t;
+    document.documentElement.setAttribute('data-theme', t);
+    applyLockStyles();
+    document.querySelectorAll('input[name="appTheme"]').forEach(function(r) { r.checked = (r.value === t); });
+  }
+  document.documentElement.setAttribute('data-theme', readTheme());
 
   window.savedPassword = '';
 
@@ -2086,7 +2335,7 @@ button.kb-ghost{
       'workshop.title': '创意工坊', 'workshop.empty': '内容建设中',
       'ph.userName': '填写用户名', 'ph.userKey': '粘贴密钥',
       'set.homePage': '默认页面', 'set.none': '无', 'set.lock': '锁屏模式', 'set.kb': '键盘模式',
-      'set.lockDetails': '锁屏细节', 'set.autoCopy': '自动复制密码', 'set.breathe': '主屏呼吸动画', 'set.exitAuto': '输入完自动进主屏',
+      'set.lockDetails': '锁屏细节', 'set.autoCopy': '自动复制密码', 'set.breathe': '主屏呼吸动画', 'set.exitAuto': '输入完自动进主屏', 'set.autoJumpUnlock': '输完密码自动跳转',
       'set.input': '输入设置', 'set.lockDigits': '密码模式位数', 'set.kbDigits': '键盘模式位数', 'set.lockLenRow': '锁屏密码位数',
       'set.preset': '预设设置', 'set.magicPreset': '魔术预设', 'set.add': '添加', 'set.selected': '当前选中',
       'set.indexPreset': 'index预设', 'set.currentLib': '当前词库', 'set.renameLib': '重命名词库', 'set.newLib': '新建词库',
@@ -2149,7 +2398,7 @@ button.kb-ghost{
       'workshop.title': 'Workshop', 'workshop.empty': 'Coming soon',
       'ph.userName': 'Username', 'ph.userKey': 'Paste key',
       'set.homePage': 'Default Page', 'set.none': 'None', 'set.lock': 'Lock', 'set.kb': 'Keyboard',
-      'set.lockDetails': 'Lock Details', 'set.autoCopy': 'Auto-copy Passcode', 'set.breathe': 'Breathing', 'set.exitAuto': 'Auto-enter Home',
+      'set.lockDetails': 'Lock Details', 'set.autoCopy': 'Auto-copy Passcode', 'set.breathe': 'Breathing', 'set.exitAuto': 'Auto-enter Home', 'set.autoJumpUnlock': 'Jump After Passcode',
       'set.input': 'Input', 'set.lockDigits': 'Passcode Digits', 'set.kbDigits': 'Keyboard Digits', 'set.lockLenRow': 'Lock digits',
       'set.preset': 'Presets', 'set.magicPreset': 'Magic Presets', 'set.add': 'Add', 'set.selected': 'Selected',
       'set.indexPreset': 'Index Presets', 'set.currentLib': 'Current Deck', 'set.renameLib': 'Rename Deck', 'set.newLib': 'New Deck',
@@ -2274,37 +2523,89 @@ button.kb-ghost{
   updateLockTime();
   setInterval(updateLockTime, 1000);
 
+  // 锁屏日期/时钟/底部圆钮：不再依赖 CSS max() 级联，直接用实测安全区写内联值
+  function measureSafes() {
+    try {
+      var el = document.createElement('div');
+      el.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;' +
+        'padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);';
+      document.body.appendChild(el);
+      var cs = getComputedStyle(el);
+      var o = { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 };
+      document.body.removeChild(el);
+      var gap = Math.round(window.screen.height) - Math.round(window.innerHeight);
+      if (!o.top && gap >= 40 && gap <= 96) o.top = gap;
+      return o;
+    } catch (e) { return { top: 0, bottom: 0 }; }
+  }
+  function applyLockGeometry() {
+    var tEl = document.getElementById('lockTime');
+    var dEl = document.getElementById('lockDate');
+    var bEl = document.querySelector('.lock-buttons');
+    if (!tEl || !dEl) return;
+    var saf = measureSafes();
+    var sat = saf.top, sab = saf.bottom;
+    var L = lockConfig.layout;
+    var dTop = Math.max(sat + (parseFloat(L.dateTop) || 0), sat > 0 ? sat + 10 : 56);
+    var tTop = Math.max(sat + (parseFloat(L.timeTop) || 0), sat > 0 ? sat + 26 : 88);
+    var bBot = Math.max(sab + (parseFloat(L.btnBottom) || 0), 44);
+    dEl.style.top = dTop + 'px';
+    tEl.style.top = tTop + 'px';
+    if (bEl) { bEl.style.bottom = bBot + 'px'; }
+  }
+
   function applyLockStyles() {
-    document.documentElement.style.setProperty('--time-color', lockConfig.timeColor);
+    var isLight = readTheme() === 'light';
+    lockConfig.appTheme = isLight ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
+    var bgColor = isLight ? '#faf8f5' : '#000000';
+    var timeColor = lockConfig.timeColor || '#ffffff';
+    if (isLight && (timeColor === '#ffffff' || timeColor === '#fff')) timeColor = '#161a22';
+    if (!isLight && (timeColor === '#161a22' || timeColor === '#000000')) timeColor = '#ffffff';
+    document.documentElement.style.setProperty('--time-color', timeColor);
     document.documentElement.style.setProperty('--time-font', lockConfig.timeFont);
     document.documentElement.style.setProperty('--time-weight', lockConfig.timeWeight || 600);
     document.documentElement.style.setProperty('--date-top', lockConfig.layout.dateTop + 'px');
     document.documentElement.style.setProperty('--time-top', lockConfig.layout.timeTop + 'px');
     document.documentElement.style.setProperty('--time-size', lockConfig.layout.timeSize + 'px');
     document.documentElement.style.setProperty('--btn-bottom', lockConfig.layout.btnBottom + 'px');
+    applyLockGeometry();
 
-    lockConfig.appTheme = 'dark';   /* 浅色模式已移除：恒定深色 */
-    var isLight = false;
-    var bgColor = isLight ? '#F2F2F7' : '#000000';
-
-    document.getElementById('themeColorMeta').setAttribute('content', isLight ? '#F2F2F7' : '#000000');
-    document.getElementById('statusBarMeta').setAttribute('content', isLight ? 'default' : 'black');
+    document.getElementById('themeColorMeta').setAttribute('content', isLight ? '#faf8f5' : '#000000');
+    document.getElementById('statusBarMeta').setAttribute('content', 'black-translucent');
+    var csMeta = document.getElementById('colorSchemeMeta');
+    if (csMeta) csMeta.setAttribute('content', isLight ? 'light' : 'dark');
+    /* 星曈做法：整屏底色交给画布（html），页面本身透明，任何高度差都不会露出第二种颜色 */
     document.documentElement.style.backgroundColor = bgColor;
-    document.body.style.backgroundColor = bgColor;
+    document.documentElement.style.backgroundImage = 'var(--og-bg)';
+    document.documentElement.style.backgroundSize = '100% 100%';
+    document.documentElement.style.backgroundRepeat = 'no-repeat';
+    document.documentElement.style.backgroundAttachment = 'fixed';
+    document.body.style.backgroundColor = 'transparent';
 
     var lockScreen = document.getElementById('lockScreen');
     var screenBg = document.getElementById('screenBg');
     var mainscreen = document.getElementById('mainscreen');
     var lockButtons = document.querySelector('.lock-buttons');
 
-    lockScreen.style.backgroundColor = bgColor;
+    lockScreen.style.backgroundColor = lockConfig.bgLock ? bgColor : 'transparent';
     lockScreen.style.backgroundImage = lockConfig.bgLock ? 'url(' + lockConfig.bgLock + ')' : 'none';
+    /* 与星曈一致：按原图比例铺满、居中裁切，不拉伸（拉伸会把图片糊掉） */
+    lockScreen.style.backgroundSize = 'cover';
+    lockScreen.style.backgroundPosition = 'center';
+    lockScreen.style.backgroundRepeat = 'no-repeat';
 
-    screenBg.style.backgroundColor = bgColor;
+    screenBg.style.backgroundColor = lockConfig.bgScreen ? bgColor : 'transparent';
     screenBg.style.backgroundImage = lockConfig.bgScreen ? 'url(' + lockConfig.bgScreen + ')' : 'none';
+    screenBg.style.backgroundSize = 'cover';
+    screenBg.style.backgroundPosition = 'center';
+    screenBg.style.backgroundRepeat = 'no-repeat';
 
-    mainscreen.style.backgroundColor = bgColor;
+    mainscreen.style.backgroundColor = lockConfig.bgMain ? bgColor : 'transparent';
     mainscreen.style.backgroundImage = lockConfig.bgMain ? 'url(' + lockConfig.bgMain + ')' : 'none';
+    mainscreen.style.backgroundSize = 'cover';
+    mainscreen.style.backgroundPosition = 'center';
+    mainscreen.style.backgroundRepeat = 'no-repeat';
 
     screenBg.classList.toggle('light-mode', isLight);
     if (lockButtons) lockButtons.classList.toggle('light-mode', isLight);
@@ -2475,21 +2776,23 @@ button.kb-ghost{
       setTimeout(function() {
         var lockScreen = document.getElementById('lockScreen');
         var mainscreen = document.getElementById('mainscreen');
+        var keypadScreen = document.getElementById('screen');
         if (lockScreen) lockScreen.style.display = 'none';
+        if (keypadScreen) keypadScreen.style.display = 'none';
         if (mainscreen) {
           mainscreen.style.display = 'block';
           mainscreen.classList.toggle('breathe', !!lockConfig.breathe);
         }
         applyJumpArea();
         setupLockMainScreenEvents();
-        scheduleLockSharedJump(pwd);
+        if (lockConfig.mainScreenBehavior.autoJumpOnUnlock === true) scheduleLockSharedJump(pwd);
       }, 300);
     } else {
       setTimeout(function() {
         codeArr = [];
         updateDots();
         applyLockCustomTexts();
-        scheduleLockSharedJump(pwd);
+        if (lockConfig.mainScreenBehavior.autoJumpOnUnlock === true) scheduleLockSharedJump(pwd);
       }, 500);
     }
   }
@@ -3411,6 +3714,8 @@ button.kb-ghost{
     document.getElementById('autoSwitch').classList.toggle('on', lockConfig.autoCopy);
     document.getElementById('exitSwitch').classList.toggle('on', lockConfig.exitOnComplete);
     document.getElementById('breatheSwitch').classList.toggle('on', lockConfig.breathe);
+    var ajs = document.getElementById('autoJumpSwitch');
+    if (ajs) ajs.classList.toggle('on', lockConfig.mainScreenBehavior.autoJumpOnUnlock !== false);
 
     document.querySelectorAll('input[name="len"]').forEach(function(r) {
       r.checked = (Number(r.value) === lockConfig.inputLength);
@@ -3420,6 +3725,9 @@ button.kb-ghost{
     });
     document.querySelectorAll('input[name="appLang"]').forEach(function(r) {
       r.checked = (r.value === (lockConfig.appLang || 'zh'));
+    });
+    document.querySelectorAll('input[name="appTheme"]').forEach(function(r) {
+      r.checked = (r.value === readTheme());
     });
 
     renderKbLenSeg();
@@ -3513,6 +3821,11 @@ button.kb-ghost{
     lockConfig.breathe = this.classList.contains('on');
     saveLockConfig();
   });
+  document.getElementById('autoJumpSwitch').addEventListener('click', function() {
+    this.classList.toggle('on');
+    lockConfig.mainScreenBehavior.autoJumpOnUnlock = this.classList.contains('on');
+    saveLockConfig();
+  });
 
   document.querySelectorAll('input[name="homeEntry"]').forEach(function(r) {
     r.addEventListener('change', function() {
@@ -3526,6 +3839,11 @@ button.kb-ghost{
       lockConfig.appLang = document.querySelector('input[name="appLang"]:checked').value;
       saveLockConfig();
       applyLang();
+    });
+  });
+  document.querySelectorAll('input[name="appTheme"]').forEach(function(r) {
+    r.addEventListener('change', function() {
+      setAppTheme(document.querySelector('input[name="appTheme"]:checked').value);
     });
   });
   function currentPresetLabel() {
@@ -4846,6 +5164,37 @@ button.kb-ghost{
   applyLockCustomTexts();
   rebuildLockUI();
   applyLockStyles();
+  window.addEventListener('resize', function () { setTimeout(applyLockGeometry, 120); });
+  window.addEventListener('orientationchange', function () { setTimeout(applyLockGeometry, 350); });
+  window.addEventListener('load', function () { setTimeout(applyLockGeometry, 80); });
+
+  // 只在主屏 PWA（standalone）里显示一行极小读数，用来定位全屏错位；浏览器内不显示
+  (function sdStandaloneReadout() {
+    if (!/[?&]diag/.test(location.search)) return;   /* 需要诊断时用 ?diag 打开 */
+    var standalone = false;
+    try {
+      standalone = (window.navigator.standalone === true) ||
+        !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    } catch (e) {}
+    if (!standalone) return;
+    var box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:6px;bottom:2px;z-index:9999;pointer-events:none;' +
+      'font:9px/1.3 -apple-system,"SF Mono",monospace;color:#2ecc71;opacity:.8;white-space:pre;';
+    document.body.appendChild(box);
+    function tick() {
+      var cs = getComputedStyle(document.documentElement);
+      var t = document.getElementById('lockTime'), d = document.getElementById('lockDate');
+      var cur = getComputedStyle(document.querySelector('.app-page.active') || document.body);
+      box.textContent = 'sat=' + (cs.getPropertyValue('--sat') || '-').trim() +
+        ' appH=' + (cs.getPropertyValue('--app-h') || '-').trim() +
+        '\nsh=' + Math.round(window.screen.height) + ' ih=' + Math.round(window.innerHeight) +
+        ' gap=' + (Math.round(window.screen.height) - Math.round(window.innerHeight)) +
+        '\ndt=' + (d ? getComputedStyle(d).top : '-') + ' tt=' + (t ? getComputedStyle(t).top : '-') +
+        ' pageH=' + Math.round(cur.height ? parseFloat(cur.height) : 0);
+    }
+    tick();
+    setInterval(tick, 1200);
+  })();
   setupLockMainScreenEvents();
   applyJumpArea();
 
@@ -4936,6 +5285,14 @@ button.kb-ghost{
     var btn=document.getElementById(cfg.btn);
     if(btn) btn.click();
   },true);
+})();
+</script>
+<script>
+/* PWA：注册离线壳 */
+(function(){
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  }
 })();
 </script>
 </body>
