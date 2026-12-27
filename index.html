@@ -6,8 +6,7 @@
 (function () {
   try {
     var tk = localStorage.getItem('my_web_token');
-    var entry = localStorage.getItem('my_entry') || '';
-    if (entry === 'assist') { location.replace('assistant.html'); return; }
+    /* 首页图标永远进首页；助手/管理各自有独立入口，不靠这里分流 */
     if (!tk || tk === 'undefined' || tk === 'null') { location.replace('login.html'); }
   } catch (e) { location.replace('login.html'); }
 })();
@@ -1672,7 +1671,7 @@ body{ background-color:transparent !important; background-image:none !important;
           <span class="arrow">›</span>
         </button>
       </div>
-      <div class="home-credits">Concept: EliceWoo<span class="hc-sep">·</span>Produced by: No Candy Magic<span class="hc-sep">·</span>v1.0.8</div>
+      <div class="home-credits">Concept: EliceWoo<span class="hc-sep">·</span>Produced by: No Candy Magic<span class="hc-sep">·</span>v1.1.0</div>
     </div>
   </div>
 

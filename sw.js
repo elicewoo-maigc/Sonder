@@ -1,7 +1,11 @@
 /* Sonder 星诗 · Service Worker */
-const CACHE = 'sonder-shell-v5';
+const CACHE = 'sonder-shell-v7';
 const ASSETS = [
   './', './index.html', './login.html', './assistant.html', './workshop-admin.html',
+  './manifest-admin.json',
+  './icon-admin-192.png',
+  './icon-admin-512.png',
+  './apple-touch-icon-admin.png',
   './manifest.json', './assistant-manifest.json',
   './sonder-180.png', './sonder-192.png', './sonder-512.png', './sonder-maskable-512.png'
 ];

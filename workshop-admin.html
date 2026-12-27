@@ -9,8 +9,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="星诗工坊">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" sizes="180x180" href="./sonder-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./sonder-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-admin.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-admin-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-admin-512.png">
+<link rel="manifest" href="./manifest-admin.json">
 <title>创意工坊 · 上传</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;
@@ -586,9 +588,9 @@
 
   el('logoutBtn').addEventListener('click', function () {
     try {
+      /* 只退出管理端：首页/助手的登录态留着，三个图标互不影响 */
       localStorage.removeItem(KEY_STORE);
-      localStorage.removeItem('my_web_token');
-      localStorage.removeItem('my_entry');
+      localStorage.removeItem('sonder_admin_at');
     } catch (e) {}
     el('appBox').style.display = 'none';
     el('tabbar').style.display = 'none';

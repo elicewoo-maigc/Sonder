@@ -1,4 +1,4 @@
-Sonder 星诗 · 正式版 v1.0.8
+Sonder 星诗 · 正式版 v1.1.0
 ================================
 
 上传方式
@@ -12,7 +12,7 @@ index.html              主应用（锁屏 / 键盘 / 助手 / 创意工坊 / �
 login.html              登录页（门禁：读取 my_web_token / my_entry）
 assistant.html          助手页（my_entry = assist 时跳转到这里）
 workshop-admin.html     创意工坊 · 管理终端（密钥进入，上传快捷指令，内容存本机）
-sw.js                   Service Worker（缓存 sonder-shell-v5，含自动更新）
+sw.js                   Service Worker（缓存 sonder-shell-v7，含自动更新）
 manifest.json           主应用 PWA 清单
 assistant-manifest.json 助手页 PWA 清单
 *.png                   图标（含 apple-touch 与 maskable）
@@ -38,3 +38,5 @@ Android：Chrome 打开 → 菜单 → 安装应用 / 添加到主屏幕。
    管理员登录过的设备会多一个「进入上传（管理员）」入口，普通用户看不到。
    要在所有用户端显示同一批内容：在管理终端点「导出 contents.json」，
    把该文件随站点一起部署（用户端阶段接入），或后续接后端接口。
+8. 管理员登录后回首页不再被「上次登的是助手界面」弹去助手页（清掉助手入口标记）。
+9. 管理终端有独立 manifest-admin.json（start_url 指向 workshop-admin.html）与独立图标，可单独添加到桌面；退出管理端不再清掉首页登录态，首页也不再因「上次是助手」跳转。

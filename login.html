@@ -461,6 +461,9 @@
           localStorage.setItem('sonder_admin_at', String(Date.now()));
           localStorage.setItem('my_web_token', 'admin-token');
           localStorage.setItem('my_name', name || 'admin');
+          /* 管理员不受「上次登的是助手界面」影响，回首页不该被弹去助手页 */
+          localStorage.setItem('my_entry', 'magic');
+          localStorage.removeItem('my_assist_exp');
         } catch (e) {}
         setMsg(d.admin, true);
         setTimeout(function () { location.replace('workshop-admin.html'); }, 700);
