@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta charset="UTF-8">
 <script>
 /* 未登录不进主界面；助手账号只进助手界面 */
 (function () {
@@ -11,7 +12,6 @@
   } catch (e) { location.replace('login.html'); }
 })();
 </script>
-<meta charset="UTF-8">
 <!-- This site is hosted on Netlify. Anyone can build and deploy a site
      like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=cffe1d81-6890-429f-8b3d-c77630781128
      Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
@@ -1671,7 +1671,7 @@ body{ background-color:transparent !important; background-image:none !important;
           <span class="arrow">›</span>
         </button>
       </div>
-      <div class="home-credits">Concept: EliceWoo<span class="hc-sep">·</span>Produced by: No Candy Magic<span class="hc-sep">·</span>v1.3.1</div>
+      <div class="home-credits">Concept: EliceWoo<span class="hc-sep">·</span>Produced by: No Candy Magic<span class="hc-sep">·</span>v1.3.3</div>
     </div>
   </div>
 
@@ -1940,14 +1940,7 @@ body{ background-color:transparent !important; background-image:none !important;
         <div class="assist-display empty" id="workshopPlaceholder" data-i18n="workshop.empty">内容建设中</div>
         <div id="workshopList" class="ws-list"></div>
 
-        <!-- 管理端入口：只在本机存过管理员密钥时出现 -->
-        <a id="workshopAdminEntry" href="./workshop-admin.html" data-i18n="workshop.adminEntry"
-           style="display:none;margin-top:16px;text-align:center;text-decoration:none;
-                  font-size:13.5px;letter-spacing:1px;padding:13px 16px;border-radius:16px;
-                  color:var(--og-2);border:1px solid rgba(240,138,50,.34);
-                  background:linear-gradient(120deg,rgba(240,138,50,.16),rgba(255,182,95,.06));">
-          进入上传（管理员）
-        </a>
+
       </div>
     </div>
   </div>
@@ -5181,35 +5174,21 @@ body{ background-color:transparent !important; background-image:none !important;
       '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + ic[2] + '</svg></span>';
   }
 
-  function renderWorkshopList() {
+  var WS_CACHE = 'sonder_ws_cache_v1';
+  function wsDesc(desc) {
+    try { var d = (typeof desc === 'string') ? JSON.parse(desc) : desc; if (d && typeof d === 'object') return d; } catch (e) {}
+    return {};
+  }
+  function wsPaint(list, lang) {
     var box = document.getElementById('workshopList');
     var empty = document.getElementById('workshopPlaceholder');
     if (!box || !empty) return;
-
-    var lang = 'zh';
-    try { if (typeof lockConfig !== 'undefined' && lockConfig && lockConfig.appLang === 'en') lang = 'en'; } catch (e) {}
-
-    var items = [];
-    try {
-      var d = JSON.parse(localStorage.getItem('sonder_workshop_v3') || '{}');
-      if (d && Array.isArray(d.items)) items = d.items;
-    } catch (e) {}
-
-    var list = [];
-    items.forEach(function (it) {
-      if (it.on === false) return;
-      if ((it.lang || 'zh') !== lang) return;
-      if (!it.name || !it.url) return;
-      list.push({ name: it.name, url: it.url, icon: it.icon || 'bolt' });
-    });
-
     empty.style.display = list.length ? 'none' : '';
     var esc = function (t) {
       return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
         return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
       });
     };
-    var icon = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11l-1 8.5L19 10h-6.5z"/></svg>';
     var dlText = lang === 'en' ? 'Get' : '下载';
     box.innerHTML = list.map(function (it) {
       return '<a class="ws-sc" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">' +
@@ -5218,13 +5197,51 @@ body{ background-color:transparent !important; background-image:none !important;
         '<span class="ws-dl">' + dlText + '</span></a>';
     }).join('');
   }
+  function renderWorkshopList() {
+    var lang = 'zh';
+    try { if (typeof lockConfig !== 'undefined' && lockConfig && lockConfig.appLang === 'en') lang = 'en'; } catch (e) {}
+
+    /* 1) 先画本机缓存（离线也能看） */
+    var local = [];
+    try {
+      var d = JSON.parse(localStorage.getItem('sonder_workshop_v3') || '{}');
+      if (d && Array.isArray(d.items)) local = d.items;
+    } catch (e) {}
+    var localList = [];
+    local.forEach(function (it) {
+      if (it.on === false) return;
+      if ((it.lang || 'zh') !== lang) return;
+      if (!it.name || !it.url) return;
+      localList.push({ name: it.name, url: it.url, icon: it.icon || 'bolt' });
+    });
+    var cached = [];
+    try {
+      var c = JSON.parse(localStorage.getItem(WS_CACHE) || '{}');
+      if (c && Array.isArray(c.items)) cached = c.items;
+    } catch (e) {}
+    wsPaint(localList.length ? localList : cached, lang);
+
+    /* 2) 再拉线上清单，成功就覆盖并回写缓存 */
+    fetch(API_BASE + '/shortcuts', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      var rows = (d && Array.isArray(d.data)) ? d.data : [];
+      var list = [];
+      rows.forEach(function (r) {
+        if (!r || !r.url || !r.name) return;
+        var meta = wsDesc(r.desc);
+        if (!meta.l) return;                 /* 只认控制台写入的条目 */
+        if (meta.l !== lang) return;
+        list.push({ name: r.name, url: r.url, icon: meta.i || 'bolt', lang: meta.l });
+      });
+      if (!list.length && !rows.length) return;   /* 线上还没有内容，保留本机那份 */
+      wsPaint(list, lang);
+      try { localStorage.setItem(WS_CACHE, JSON.stringify({ at: Date.now(), items: list })); } catch (e) {}
+    }).catch(function () {});
+  }
 
   document.getElementById('btnWorkshop').addEventListener('click', function () {
     showPage('workshopPage');
     renderWorkshopList();
     try {
-      var ae = document.getElementById('workshopAdminEntry');
-      if (ae) ae.style.display = localStorage.getItem('sonder_admin_key') ? 'block' : 'none';
     } catch (e) {}
   });
   document.getElementById('workshopBackBtn').addEventListener('click', function () {

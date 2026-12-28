@@ -265,6 +265,34 @@
     font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--og-ink2)}
   .newkey .cp{margin-top:8px;font-family:inherit}
 
+  /* ---------- 品牌标志 ---------- */
+  .brand{display:flex;justify-content:center;margin:2px auto 14px}
+  .brand img{height:54px;width:auto;opacity:1;filter:brightness(1.12) drop-shadow(0 10px 26px rgba(0,0,0,.6))}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips button{
+    border:1px solid var(--og-line);background:rgba(255,255,255,.06);color:var(--og-ink2);
+    font-size:12.5px;letter-spacing:.4px;padding:8px 13px;border-radius:999px;cursor:pointer;
+  }
+  html[data-theme="light"] .chips button{background:rgba(255,255,255,.9)}
+  .chips button.on{background:var(--og-grad);color:#1a1206;font-weight:700;border-color:transparent}
+  .sheet-mask{position:fixed;inset:0;z-index:80;display:none;background:rgba(3,5,10,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .sheet-mask.show{display:block}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:81;display:none;
+    padding:20px 18px calc(var(--sab) + 22px);border-radius:24px 24px 0 0;
+    background:var(--og-glass-2),var(--og-glass);border:1px solid var(--og-line);
+    -webkit-backdrop-filter:var(--og-blur);backdrop-filter:var(--og-blur)}
+  .sheet.show{display:block}
+  .sheet h3{font-size:14.5px;font-weight:600;letter-spacing:.6px;margin-bottom:12px}
+  .sheet .lb{font-size:12px;color:var(--og-ink3);margin:2px 0 8px;display:block}
+  .sheet .btn{margin-top:16px}
+
+  @media (min-width:760px){
+    .topbar{max-width:1000px;margin:0 auto;left:0;right:0;border-radius:0 0 20px 20px}
+    #hubTabs{flex:0 0 320px;max-width:320px;margin:0 auto}
+    .sheet{left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:520px;border-radius:24px 24px 0 0}
+    .brand{margin-top:6px}
+  }
+
   .toast{
     position:fixed;left:50%;bottom:calc(var(--sab) + 92px);transform:translate(-50%,16px);
     padding:11px 18px;border-radius:14px;font-size:13px;color:#fff;
@@ -294,10 +322,11 @@
 
 <div class="wrap">
 
+  <div class="brand"><img src="./logo-mark.png" alt="No Candy Magic"></div>
+
   <!-- 密钥门 -->
   <section class="card" id="gateCard" style="display:none">
     <h2>管理员密钥</h2>
-    <p class="sub" id="gateSub">用登录页 admin 账号的密钥进入上传界面；本机进入过一次后会记住。</p>
     <div class="field">
       <span id="gateLabel">密钥</span>
       <input type="text" id="gateInput" placeholder="输入管理员密钥" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -313,7 +342,6 @@
       <div class="card">
         <div class="mode-tag" id="modeTag">中文版</div>
         <h2 id="upTitle">上传快捷指令</h2>
-        <p class="sub" id="upSub">只会出现在中文界面的创意工坊里。</p>
 
         <div class="field">
           <span id="lbName">快捷指令名称</span>
@@ -325,7 +353,7 @@
         </div>
 
         <div class="icon-pick">
-          <div class="lb"><span id="lbIcon">图标</span><em id="lbIconHint">选一个，用户端列表里显示</em></div>
+          <div class="lb"><span id="lbIcon">图标</span></div>
           <div class="icon-grid" id="iconGrid"></div>
         </div>
 
@@ -345,6 +373,7 @@
         <div class="count" id="countLine">共 0 条</div>
         <div id="listBox"></div>
         <div class="stack" style="margin-top:6px">
+          <button class="btn ghost" id="syncBtn" type="button">同步到线上</button>
           <button class="btn ghost" id="siteJsonBtn" type="button">导出 contents.json（给站点用）</button>
           <div class="row2">
             <button class="btn ghost" id="exportBtn" type="button">导出备份 JSON</button>
@@ -362,7 +391,6 @@
       <!-- 新建邀请码 -->
       <div class="card u-pane" id="uPaneNew">
         <h2 id="uAddTitle">新建邀请码</h2>
-        <p class="sub" id="uAddSub">选归属应用，生成一串空白邀请码发给用户。</p>
         <div class="field">
           <span id="uAppLabel">归属</span>
           <div class="seg wide" id="uAppSeg">
@@ -371,8 +399,13 @@
           </div>
         </div>
         <div class="field">
-          <span id="uTagLabel">备注标签（可选）</span>
-          <input type="text" id="uTagInput" maxlength="24" placeholder="例如：朋友 / 测试">
+          <span id="uTagLabel">备注标签</span>
+          <div class="chips" id="uTagChips">
+            <button type="button" data-label="" class="on">不备注</button>
+            <button type="button" data-label="朋友">朋友</button>
+            <button type="button" data-label="测试">测试</button>
+            <button type="button" data-label="自用">自用</button>
+          </div>
         </div>
         <button class="btn" id="uAddBtn" type="button">生成邀请码</button>
         <div id="uNewKey" class="newkey" style="display:none"></div>
@@ -396,12 +429,12 @@
       <div class="card u-pane" id="uPaneStats">
         <h2 id="uStatsTitle">账号总数</h2>
         <div class="statgrid" id="statGrid"></div>
-        <p class="sub" id="uStatsSub" style="margin-top:12px">未分配的账号可以在用户列表里用「归属」归到某个应用。</p>
       </div>
 
       <!-- 解绑用户 -->
       <div class="card u-pane" id="uPaneUnbind">
         <h2 id="uUnbindTitle">解绑用户</h2>
+        <input type="text" id="uUnbindSearch" placeholder="搜索用户名 / 邀请码" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-bottom:10px">
         <div class="count" id="uUnbindCount">共 0 个已绑设备</div>
         <div id="uUnbindBox"></div>
         <button class="btn ghost" id="uRefreshBtn" type="button">刷新</button>
@@ -425,6 +458,25 @@
   <button type="button" data-utab="stats" id="uTabStats">账号总数</button>
   <button type="button" data-utab="unbind" id="uTabUnbind">解绑用户</button>
 </nav>
+
+<div class="sheet-mask" id="tagMask"></div>
+<div class="sheet" id="tagSheet">
+  <h3 id="tagSheetTitle">设置归属</h3>
+  <span class="lb">归属应用</span>
+  <div class="chips" id="tagAppChips">
+    <button type="button" data-app="" class="on">未分配</button>
+    <button type="button" data-app="nx">Neuralix</button>
+    <button type="button" data-app="sonder">Sonder</button>
+  </div>
+  <span class="lb" style="margin-top:14px">备注标签</span>
+  <div class="chips" id="tagLabelChips">
+    <button type="button" data-label="" class="on">不备注</button>
+    <button type="button" data-label="朋友">朋友</button>
+    <button type="button" data-label="测试">测试</button>
+    <button type="button" data-label="自用">自用</button>
+  </div>
+  <button class="btn" id="tagApply" type="button">确定</button>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -471,6 +523,7 @@
       count: '共 {n} 条',
       emptyLive: '线上还没有内容<br>发布或把下架的重新上架',
       emptyOffline: '下架版是空的<br>暂时没有要隐藏的内容',
+      sync: '同步到线上', syncDoing: '同步中…', syncOk: '已同步 {n} 条到线上', syncFail: '线上同步失败：{e}', syncLocalOnly: '已存本机，线上同步失败：{e}',
       exportSite: '导出 contents.json（给站点用）', exportBackup: '导出备份 JSON', importBackup: '导入备份',
       clearLive: '清空线上版（中文）', clearOffline: '清空下架版（中文）', clearAsk: '清空所有中文内容？', clearAskLive: '清空所有线上内容（中文）？', clearAskOffline: '清空所有下架内容（中文）？',
       delAsk: '删除「{n}」？',
@@ -492,6 +545,7 @@
       count: '{n} items',
       emptyLive: 'Nothing is live yet<br>Publish or re-list a hidden item',
       emptyOffline: 'Nothing is hidden<br>No content is currently hidden',
+      sync: 'Sync to server', syncDoing: 'Syncing…', syncOk: 'Synced {n} items', syncFail: 'Sync failed: {e}', syncLocalOnly: 'Saved locally, sync failed: {e}',
       exportSite: 'Export contents.json (for the site)', exportBackup: 'Export backup JSON', importBackup: 'Import backup',
       clearLive: 'Clear live (English)', clearOffline: 'Clear hidden (English)', clearAsk: 'Clear all English content?', clearAskLive: 'Clear all live English content?', clearAskOffline: 'Clear all hidden English content?',
       delAsk: 'Delete “{n}”?',
@@ -552,21 +606,19 @@
   function applyLang() {
     t = T[lang];
     document.documentElement.setAttribute('lang', lang === 'en' ? 'en' : 'zh-CN');
-    el('gateSub').textContent = t.gateSub;
     el('gateLabel').textContent = t.gateLabel;
     el('gateInput').placeholder = t.gatePh;
     el('gateBtn').textContent = t.gateBtn;
     el('modeTag').textContent = t.modeTag;
     el('upTitle').textContent = t.upTitle;
-    el('upSub').textContent = t.upSub;
     el('lbName').textContent = t.lbName;
     el('lbUrl').textContent = t.lbUrl;
     el('inName').placeholder = t.namePh;
     el('inUrl').placeholder = t.urlPh;
     el('lbIcon').textContent = t.lbIcon;
-    el('lbIconHint').textContent = t.lbIconHint;
     el('listTitle').textContent = t.listTitle;
     el('siteJsonBtn').textContent = t.exportSite;
+    el('syncBtn').textContent = t.sync;
     el('exportBtn').textContent = t.exportBackup;
     el('importBtn').textContent = t.importBackup;
     el('clearBtn').textContent = t.clearLive;
@@ -643,6 +695,40 @@
       toast('本机空间不足', true);
       return false;
     }
+  }
+
+  /* ---------- 线上存储（/admin/shortcuts） ---------- */
+  function scPost(path, body) {
+    var payload = body || {};
+    payload.adminPassword = getKey();
+    return fetch(API_BASE + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (d) {
+        if (res.ok && d && d.success === true) return d;
+        throw new Error((d && (d.message || d.error)) || ('HTTP ' + res.status));
+      });
+    });
+  }
+  function scDesc(it) { return JSON.stringify({ l: it.lang || 'zh', i: it.icon || 'bolt' }); }
+  function scPushNew(it) {
+    return scPost('/admin/shortcuts/add', { name: it.name, desc: scDesc(it), url: it.url }).then(function (d) {
+      if (d && d.id) { it.sid = d.id; save(); }
+      return d;
+    });
+  }
+  function scPushUpdate(it, isActive) {
+    if (!it.sid) return scPushNew(it);
+    var body = { id: it.sid };
+    if (typeof isActive === 'boolean') body.isActive = isActive;
+    else { body.name = it.name; body.desc = scDesc(it); body.url = it.url; }
+    return scPost('/admin/shortcuts/update', body);
+  }
+  function scPushDelete(it) {
+    if (!it.sid) return Promise.resolve({ success: true });
+    return scPost('/admin/shortcuts/delete', { id: it.sid });
   }
 
   var db = load();
@@ -800,14 +886,22 @@
       el('inName').value = ''; el('inUrl').value = '';
       toast(t.okSave);
       render();
+      var saved = db.items.filter(function (x) { return x.id === editingId; })[0];
+      if (saved) scPushUpdate(saved).catch(function (err) { toast(t.syncLocalOnly.replace('{e}', err.message), true); });
       return;
     }
 
-    db.items.unshift({ id: uid(), lang: lang, name: name, url: url, icon: pickedIcon, on: true, at: Date.now() });
+    var item = { id: uid(), lang: lang, name: name, url: url, icon: pickedIcon, on: true, at: Date.now() };
+    db.items.unshift(item);
     save();
     el('inName').value = ''; el('inUrl').value = '';
     render();
     toast(t.okPub.replace('{n}', String(currentLangItems().length)));
+    scPushNew(item).then(function () {
+      toast(lang === 'en' ? 'Published online' : '已发布到线上');
+    }).catch(function (err) {
+      toast(t.syncLocalOnly.replace('{e}', err.message), true);
+    });
   });
 
   /* ---------- 列表 ---------- */
@@ -865,17 +959,54 @@
 
     if (act === 'edit') { startEdit(it.id); }
     else if (act === 'toggle') {
+      var newOn = it.on === false;
       db.items = db.items.map(function (x) {
         if (x.id !== it.id) return x;
-        return Object.assign({}, x, { on: x.on === false });
+        return Object.assign({}, x, { on: newOn });
       });
       save(); render();
+      var moved = db.items.filter(function (x) { return x.id === it.id; })[0];
+      if (moved) scPushUpdate(moved, newOn).catch(function (err) { toast(t.syncLocalOnly.replace('{e}', err.message), true); });
     } else if (act === 'del') {
       if (!confirm(t.delAsk.replace('{n}', it.name))) return;
       db.items = db.items.filter(function (x) { return x.id !== it.id; });
       save(); render(); toast(t.deleted);
+      scPushDelete(it).catch(function (err) { toast(t.syncLocalOnly.replace('{e}', err.message), true); });
       if (editingId === it.id) cancelEdit(true);
     }
+  });
+
+  el('syncBtn').addEventListener('click', function () {
+    if (!db.items.length) { toast(t.nothing, true); return; }
+    var btn = this;
+    btn.disabled = true;
+    toast(t.syncDoing);
+    var local = db.items.slice();
+    scPost('/admin/shortcuts/list').then(function (d) {
+      var byUrl = {};
+      ((d && d.data) || []).forEach(function (r) { if (r && r.url) byUrl[r.url] = r.id; });
+      var chain = Promise.resolve(), ok = 0, bad = 0;
+      local.forEach(function (it) {
+        chain = chain.then(function () {
+          var adopted = false;
+          if (!it.sid && byUrl[it.url]) { it.sid = byUrl[it.url]; adopted = true; }
+          var job;
+          if (!it.sid) job = scPushNew(it);
+          else if (adopted) job = scPushUpdate(it).then(function () {
+            return it.on === false ? scPushUpdate(it, false) : { success: true };
+          });
+          else job = scPushUpdate(it, it.on !== false);
+          return job.then(function () { ok++; }, function () { bad++; });
+        });
+      });
+      return chain.then(function () {
+        save();
+        if (bad) toast(t.syncFail.replace('{e}', bad + (lang === 'en' ? ' failed' : ' 条失败')), true);
+        else toast(t.syncOk.replace('{n}', String(ok)));
+      });
+    }).catch(function (err) {
+      toast(t.syncFail.replace('{e}', err.message), true);
+    }).then(function () { btn.disabled = false; });
   });
 
   /* ---------- 导出 / 导入 / 清空 ---------- */
@@ -954,6 +1085,9 @@
     scope.forEach(function (x) { ids[x.id] = 1; });
     db.items = db.items.filter(function (it) { return !ids[it.id]; });
     save(); render(); toast(t.cleared);
+    scope.forEach(function (x) {
+      scPushDelete(x).catch(function () {});
+    });
   });
 
 
@@ -1047,15 +1181,12 @@
     el('uTabStats').textContent = u.tabStats;
     el('uTabUnbind').textContent = u.tabUnbind;
     el('uAddTitle').textContent = u.addTitle;
-    el('uAddSub').textContent = u.addSub;
     el('uAppLabel').textContent = u.appLabel;
     el('uTagLabel').textContent = u.tagLabel;
-    el('uTagInput').placeholder = u.tagPh;
     el('uAddBtn').textContent = u.addBtn;
     el('uNxTitle').textContent = u.nxTitle;
     el('uSdTitle').textContent = u.sdTitle;
     el('uStatsTitle').textContent = u.statsTitle;
-    el('uStatsSub').textContent = u.statsSub;
     el('uUnbindTitle').textContent = u.unbindTitle;
     el('uRefreshBtn').textContent = u.refresh;
     renderUsers();
@@ -1153,7 +1284,11 @@
     var bound = USERS.filter(function (x) { return !!(x.web_token && x.web_token !== 'null'); });
     fillBox('uNxBox', nx, u.emptyNx, 'uNxCount', u.countAll);
     fillBox('uSdBox', sd, u.emptySd, 'uSdCount', u.countAll);
-    fillBox('uUnbindBox', bound, u.emptyUnbind, 'uUnbindCount', u.countBound);
+    var q = String((el('uUnbindSearch') && el('uUnbindSearch').value) || '').trim().toLowerCase();
+    var boundShown = q ? bound.filter(function (x) {
+      return ((x.owner_name || '') + ' ' + (x.key_string || '')).toLowerCase().indexOf(q) >= 0;
+    }) : bound;
+    fillBox('uUnbindBox', boundShown, q ? (lang === 'en' ? 'No match' : '没有匹配的用户') : u.emptyUnbind, 'uUnbindCount', u.countBound);
     var none = USERS.length - nx.length - sd.length;
     var grid = el('statGrid');
     if (grid) {
@@ -1185,26 +1320,59 @@
         if (!confirm(u.delAsk.replace('{n}', name))) return;
         adminPost('/admin/delete-user', { username: name }).then(function () { done(u.delOk); }, fail);
       } else if (act === 'own') {
-        var key = btn.getAttribute('data-k') || '';
-        var cur = btn.getAttribute('data-tag') || '';
-        var v = prompt(u.ownAsk, cur);
-        if (v == null) return;
-        var parts = String(v).trim().split(/\s+/);
-        var app = '', label = String(v).trim();
-        if (parts[0] && /^(nx|sonder)$/i.test(parts[0])) {
-          app = parts[0].toLowerCase();
-          label = parts.slice(1).join(' ').trim();
-        }
-        adminPost('/admin/set-tag', { key: key, tag: tagMake(app, label) }).then(function () { done(u.ownOk); }, fail);
+        openTagSheet(btn.getAttribute('data-k') || '', btn.getAttribute('data-tag') || '');
       }
     });
   }
   ['uNxBox', 'uSdBox', 'uUnbindBox'].forEach(bindUserBox);
 
+  /* ---------- 归属弹层：预设标签直接选 ---------- */
+  var tagKey = '', tagApp = '', tagLabel = '';
+  function syncSheetChips() {
+    document.querySelectorAll('#tagAppChips button').forEach(function (b) {
+      b.classList.toggle('on', (b.getAttribute('data-app') || '') === tagApp);
+    });
+    document.querySelectorAll('#tagLabelChips button').forEach(function (b) {
+      b.classList.toggle('on', (b.getAttribute('data-label') || '') === tagLabel);
+    });
+  }
+  function openTagSheet(key, cur) {
+    tagKey = key;
+    var t = tagParse(cur); tagApp = t.app || ''; tagLabel = t.label || '';
+    syncSheetChips();
+    el('tagMask').classList.add('show'); el('tagSheet').classList.add('show');
+  }
+  function closeTagSheet() {
+    el('tagMask').classList.remove('show'); el('tagSheet').classList.remove('show');
+  }
+  document.querySelectorAll('#tagAppChips button').forEach(function (b) {
+    b.addEventListener('click', function () { tagApp = b.getAttribute('data-app') || ''; syncSheetChips(); });
+  });
+  document.querySelectorAll('#tagLabelChips button').forEach(function (b) {
+    b.addEventListener('click', function () { tagLabel = b.getAttribute('data-label') || ''; syncSheetChips(); });
+  });
+  el('tagMask').addEventListener('click', closeTagSheet);
+  el('tagApply').addEventListener('click', function () {
+    var u = ut();
+    closeTagSheet();
+    adminPost('/admin/set-tag', { key: tagKey, tag: tagMake(tagApp, tagLabel) }).then(function () {
+      toast(u.ownOk); loadUsers();
+    }, function (err) { toast(err.message || u.netErr.replace('{e}', ''), true); });
+  });
+
+  var ubs = el('uUnbindSearch');
+  if (ubs) ubs.addEventListener('input', renderUsers);
   el('uRefreshBtn').addEventListener('click', function () { loadUsers(); });
 
   /* 新建邀请码 */
-  var newApp = 'nx';
+  var newApp = 'nx', newLabel = '';
+  document.querySelectorAll('#uTagChips button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      newLabel = b.getAttribute('data-label') || '';
+      document.querySelectorAll('#uTagChips button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    });
+  });
+
   document.querySelectorAll('#uAppSeg button').forEach(function (b) {
     b.addEventListener('click', function () {
       newApp = b.getAttribute('data-app') === 'sonder' ? 'sonder' : 'nx';
@@ -1216,11 +1384,10 @@
 
   el('uAddBtn').addEventListener('click', function () {
     var u = ut(), btn = this;
-    var label = String(el('uTagInput').value || '').trim();
+    var label = String(newLabel || '').trim();
     btn.disabled = true;
     adminPost('/admin/add-user', { tag: tagMake(newApp, label) }).then(function (d) {
       var key = d.key_string || '';
-      el('uTagInput').value = '';
       var box = el('uNewKey');
       box.style.display = '';
       box.innerHTML = esc(u.newKeyHint) + '<br><b>' + esc(key) + '</b>' +

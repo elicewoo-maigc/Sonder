@@ -1,4 +1,4 @@
-Sonder 星诗 · 正式版 v1.3.1
+Sonder 星诗 · 正式版 v1.3.3
 ================================
 
 上传方式
@@ -11,7 +11,7 @@ Sonder 星诗 · 正式版 v1.3.1
 index.html              主应用（锁屏 / 键盘 / 助手 / 创意工坊 / 设置）
 login.html              登录页（门禁：读取 my_web_token / my_entry）
 assistant.html          助手页（my_entry = assist 时跳转到这里）
-sw.js                   Service Worker（缓存 sonder-shell-v14，含自动更新）
+sw.js                   Service Worker（缓存 sonder-shell-v16，含自动更新）
 manifest.json           主应用 PWA 清单
 assistant-manifest.json 助手页 PWA 清单
 *.png                   图标（含 apple-touch 与 maskable）
@@ -44,3 +44,5 @@ Android：Chrome 打开 → 菜单 → 安装应用 / 添加到主屏幕。
 12. 控制台细化：顶部只留「星诗工坊 / 星曈用户」+ 中英文同一行（去掉标题行）；用户模块底部五个分页：新建邀请码、Neuralix 用户、Sonder 用户、账号总数、解绑用户；归属靠标签 nx / sonder（可带备注，如 nx|朋友）。
 13. 控制台顶栏改成一整行：返回 / 星诗工坊·星曈用户 / 中EN / 主题 / 退出（窄屏自适应，宽屏限制宽度）。
 14. 控制台回归星诗站点（工坊内容与用户端同域）；登录页 admin 与工坊页入口都指向本域 ./workshop-admin.html。星曈侧的独立包可不上传。
+15. 创意工坊内容改为线上存储：控制台发布/编辑/上下架/删除会同步到后端 /admin/shortcuts/*（语言与图标存在描述字段），用户端从 /api/shortcuts 读取并按界面语言过滤，本机缓存兜底。旧的纯本机内容点一次「同步到线上」即可补发。
+16. 控制台：改用官方标志（仅图标）、新增解绑用户搜索、归属与备注改为预设标签直接点选、去掉多余小字；用户端工坊移除管理员入口，只保留查看与下载。
