@@ -1,4 +1,4 @@
-Sonder 星诗 · 正式版 v1.3.4
+Sonder 星诗 · 正式版 v1.3.5
 ================================
 
 上传方式
@@ -11,7 +11,7 @@ Sonder 星诗 · 正式版 v1.3.4
 index.html              主应用（锁屏 / 键盘 / 助手 / 创意工坊 / 设置）
 login.html              登录页（门禁：读取 my_web_token / my_entry）
 assistant.html          助手页（my_entry = assist 时跳转到这里）
-sw.js                   Service Worker（缓存 sonder-shell-v17，含自动更新）
+sw.js                   Service Worker（缓存 sonder-shell-v18，含自动更新）
 manifest.json           主应用 PWA 清单
 assistant-manifest.json 助手页 PWA 清单
 *.png                   图标（含 apple-touch 与 maskable）
@@ -47,3 +47,4 @@ Android：Chrome 打开 → 菜单 → 安装应用 / 添加到主屏幕。
 15. 创意工坊内容改为线上存储：控制台发布/编辑/上下架/删除会同步到后端 /admin/shortcuts/*（语言与图标存在描述字段），用户端从 /api/shortcuts 读取并按界面语言过滤，本机缓存兜底。旧的纯本机内容点一次「同步到线上」即可补发。
 16. 控制台：改用官方标志（仅图标）、新增解绑用户搜索、归属与备注改为预设标签直接点选、去掉多余小字；用户端工坊移除管理员入口，只保留查看与下载。
 17. 控制台首次同步时若线上表还没建，会自动调用 shortcuts/init 建表并重试一次，不再报 relation does not exist。
+18. 用户端工坊改为完全以线上为准：下架/清空后立即消失，只有请求失败才回退本机缓存。

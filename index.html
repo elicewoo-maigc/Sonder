@@ -1671,7 +1671,7 @@ body{ background-color:transparent !important; background-image:none !important;
           <span class="arrow">›</span>
         </button>
       </div>
-      <div class="home-credits">Concept: EliceWoo<span class="hc-sep">·</span>Produced by: No Candy Magic<span class="hc-sep">·</span>v1.3.4</div>
+      <div class="home-credits">Concept: EliceWoo<span class="hc-sep">·</span>Produced by: No Candy Magic<span class="hc-sep">·</span>v1.3.5</div>
     </div>
   </div>
 
@@ -5232,7 +5232,7 @@ body{ background-color:transparent !important; background-image:none !important;
         if (meta.l !== lang) return;
         list.push({ name: r.name, url: r.url, icon: meta.i || 'bolt', lang: meta.l });
       });
-      if (!list.length && !rows.length) return;   /* 线上还没有内容，保留本机那份 */
+      /* 线上说没有就没有：下架/清空后用户端必须跟着消失；只有请求失败才沿用本机那份 */
       wsPaint(list, lang);
       try { localStorage.setItem(WS_CACHE, JSON.stringify({ at: Date.now(), items: list })); } catch (e) {}
     }).catch(function () {});
@@ -5241,8 +5241,6 @@ body{ background-color:transparent !important; background-image:none !important;
   document.getElementById('btnWorkshop').addEventListener('click', function () {
     showPage('workshopPage');
     renderWorkshopList();
-    try {
-    } catch (e) {}
   });
   document.getElementById('workshopBackBtn').addEventListener('click', function () {
     showPage('homePage');
