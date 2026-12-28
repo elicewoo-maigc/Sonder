@@ -1,5 +1,5 @@
 /* Sonder 星诗 · Service Worker */
-const CACHE = 'sonder-shell-v18';
+const CACHE = 'sonder-shell-v101';
 const ASSETS = [
   './', './index.html', './login.html', './assistant.html', './workshop-admin.html',
   './manifest-admin.json',
@@ -24,6 +24,10 @@ self.addEventListener('activate', (e) => {
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
+});
+
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('fetch', (e) => {

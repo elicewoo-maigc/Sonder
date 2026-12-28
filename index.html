@@ -1611,30 +1611,161 @@ body{ background-color:transparent !important; background-image:none !important;
 
 
   /* --- 创意工坊：快捷指令卡 --- */
-  .ws-list{display:flex;flex-direction:column;gap:12px}
+  .ws-list{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
   .ws-sc{
-    display:flex;align-items:center;gap:14px;
-    padding:16px 16px;border-radius:20px;text-decoration:none;
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    padding:12px 6px 10px;border-radius:16px;text-decoration:none;
     background:rgba(255,255,255,.05);
     border:1px solid rgba(255,255,255,.10);
     color:var(--og-ink);
   }
   html[data-theme="light"] .ws-sc{background:rgba(255,255,255,.86);border-color:rgba(28,24,18,.09)}
-  .ws-sc:active{transform:scale(.99)}
+  .ws-sc:active{transform:scale(.97)}
   .ws-ico{
-    width:44px;height:44px;flex:0 0 auto;border-radius:13px;
+    width:40px;height:40px;flex:0 0 auto;border-radius:12px;
     display:flex;align-items:center;justify-content:center;
     background:linear-gradient(140deg,rgba(240,138,50,.30),rgba(255,182,95,.10));
     border:1px solid rgba(240,138,50,.34);color:var(--og-2);
   }
   html[data-theme="light"] .ws-ico{color:var(--og-1)}
-  .ws-nm{flex:1;min-width:0;font-size:15.5px;font-weight:600;letter-spacing:.3px;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ws-nm{width:100%;font-size:11.5px;font-weight:600;letter-spacing:.2px;line-height:1.35;
+    text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden;word-break:break-all}
   .ws-dl{
-    flex:0 0 auto;font-size:12.5px;letter-spacing:.5px;padding:9px 15px;border-radius:999px;
+    font-size:10.5px;letter-spacing:.4px;padding:4px 10px;border-radius:999px;
     color:#1a1206;background:var(--og-grad);
-    box-shadow:0 10px 24px -14px rgba(240,138,50,.9);
+    box-shadow:0 8px 18px -12px rgba(240,138,50,.9);
   }
+  .ws-sc.got .ws-dl{color:var(--og-2);background:rgba(255,255,255,.06);border:1px solid rgba(240,138,50,.34);box-shadow:none}
+  html[data-theme="light"] .ws-sc.got .ws-dl{background:rgba(209,105,26,.10)}
+
+  /* ---------- 更新提示条 ---------- */
+  #ogUpdate{
+    position:fixed;left:50%;z-index:9998;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 22px);
+    transform:translate(-50%,16px);
+    display:flex;align-items:center;gap:10px;
+    padding:11px 12px 11px 16px;border-radius:999px;
+    font-size:13px;font-weight:600;color:var(--og-ink);
+    background:rgba(20,26,42,.88);
+    border:1px solid rgba(240,138,50,.36);
+    -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+    box-shadow:0 20px 44px -20px rgba(0,0,0,.9);
+    opacity:0;pointer-events:none;cursor:pointer;
+    transition:opacity .3s ease,transform .34s cubic-bezier(.2,.8,.2,1);
+  }
+  html[data-theme="light"] #ogUpdate{background:rgba(250,247,242,.94);color:#1d2129}
+  #ogUpdate.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  #ogUpdate .dot{width:7px;height:7px;border-radius:50%;background:var(--og-2);
+    box-shadow:0 0 10px rgba(255,182,95,.9)}
+  #ogUpdate .go{font-size:12px;font-weight:700;color:#1a1206;
+    background:var(--og-grad);padding:7px 13px;border-radius:999px;white-space:nowrap}
+
+  /* 工坊：返回键下留足空间，两卡之间有间距 */
+  #workshopPage .kb-scroll{padding-top:calc(env(safe-area-inset-top) + 92px)}
+  /* 工坊页：无框流式布局，标题居中 */
+  .ws-flow{width:440px;max-width:100%;box-sizing:border-box;display:flex;flex-direction:column}
+  .ws-sec-head{text-align:center;margin:0 0 12px}
+  .ws-sec-head h1{margin:0;font-size:16px;font-weight:600;letter-spacing:5px;text-indent:5px;color:var(--og-ink)}
+  .ws-icons{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:4px}
+  .ws-ibtn{appearance:none;-webkit-appearance:none;display:flex;flex-direction:column;align-items:center;gap:7px;
+    padding:6px 0 2px;background:none;border:none;font-family:inherit;cursor:pointer}
+  .ws-ibtn-ic{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+    color:#9fb2cc;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);
+    transition:color .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease}
+  .ws-ibtn-ic svg{width:22px;height:22px}
+  .ws-ibtn-nm{font-size:11px;letter-spacing:.4px;color:#7d8fa6}
+  .ws-ibtn.on .ws-ibtn-ic{color:#1b1305;background:var(--og-grad);border-color:transparent;
+    box-shadow:0 12px 26px -16px rgba(240,138,50,.95)}
+  .ws-ibtn.on .ws-ibtn-nm{color:var(--og-2);font-weight:600}
+  .ws-ibtn:active .ws-ibtn-ic{transform:scale(.95)}
+  .ws3-panel{display:none}
+  .ws3-panel.on{display:block;margin-top:16px}
+  .ws3-panel .preset-add.ws-url-add{display:grid;grid-template-columns:1fr auto;gap:8px}
+  .ws3-panel .preset-add.ws-url-add input:first-child{grid-column:1 / -1}
+  .ws3-panel .preset-add.ws-url-add input:nth-child(2){grid-column:1 / 2}
+  .ws3-panel .preset-add.ws-url-add button{grid-column:2 / 3;align-self:center;padding:9px 16px}
+  .ws-ask{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:rgba(4,6,10,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .ws-ask-box{width:100%;max-width:320px;box-sizing:border-box;padding:18px;border-radius:18px;
+    background:#0d1117;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 70px rgba(0,0,0,.8)}
+  .ws-ask-t{font-size:14px;letter-spacing:1px;color:#e6eefb;margin-bottom:12px}
+  .ws-ask-i{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#e6eefb;outline:none}
+  .ws-ask-row{display:flex;gap:8px;margin-top:14px}
+  .ws-ask-row button{flex:1;padding:10px 0;border-radius:10px;font-family:inherit;font-size:13px;
+    border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#cfe0fb}
+  .ws-ask-row .ws-ask-ok{background:var(--og-grad);border:1px solid transparent;color:#1a1206;font-weight:600}
+  .ws-dots{height:2px;margin:24px 0;background-image:radial-gradient(circle,rgba(255,255,255,.30) 1px,transparent 1px);
+    background-size:5px 2px;background-repeat:repeat-x;background-position:center}
+  html[data-theme="light"] .ws-dots{background-image:radial-gradient(circle,rgba(28,24,18,.26) 1px,transparent 1px)}
+  html[data-theme="light"] .ws-ibtn-ic{background:rgba(255,255,255,.85);border-color:rgba(28,24,18,.10);color:#5a6b80}
+  .ws3-panel .preset-add{padding:0 0 12px;border-bottom:none}
+  .ws3-panel .preset-add input{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#e6eefb;border-radius:10px}
+  .ws3-panel .preset-add input::placeholder{color:#7d8fa6}
+  .ws3-panel .preset-add button{background:rgba(255,178,64,.92);border:1px solid transparent;color:#231603;border-radius:10px}
+  .ws3-panel .preset-list{border-top:1px solid rgba(255,255,255,.07)}
+  .ws3-panel .preset-item{padding:11px 2px}
+  .ws3-panel .preset-item .pbtn{border-radius:8px}
+  .ws3-panel .ios-row{padding:2px 0 10px}
+  #workshopPage .assist-display{background:transparent !important;border:none !important;min-height:72px;margin:0;padding:8px 0;font-size:12.5px}
+  #workshopPage .ws-list{margin-top:4px}
+  /* 工坊顶部预设设置 */
+  .ws-preset{margin:0 0 14px}
+  .ws-preset .menu-card-title{font-size:13px;letter-spacing:.8px}
+  /* ==== 预设设置 / 主设置：半高圆角抽屉（共用） ==== */
+  .ws3-panel{display:none}
+  .ws3-panel.on,#ogSheet.on{
+    display:block;position:fixed;left:0;right:0;z-index:62;margin:0;box-sizing:border-box;
+    padding:0 18px calc(env(safe-area-inset-bottom) + 28px);
+    background:rgba(12,16,23,.985);
+    -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+    border-top:1px solid rgba(255,255,255,.10);border-radius:28px 28px 0 0;
+    box-shadow:0 -26px 60px rgba(0,0,0,.75);overflow-y:auto;-webkit-overflow-scrolling:touch;
+    animation:ogSheetUp .3s cubic-bezier(.2,.8,.2,1);
+  }
+  #ogSheet{display:none}
+  #settings > #ogSheet.on{position:fixed !important;z-index:8 !important}
+  #settings > #ogMask{position:fixed !important;z-index:7 !important}
+  html[data-theme="light"] .ws3-panel.on,
+  html[data-theme="light"] #ogSheet.on{background:rgba(247,244,239,.995);border-top-color:rgba(28,24,18,.08)}
+  @keyframes ogSheetUp{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}
+  .og-sheet-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:center;
+    margin:0 -18px 8px;padding:20px 18px 12px;background:rgba(12,16,23,.985);
+    border-bottom:1px solid rgba(255,255,255,.06);border-radius:28px 28px 0 0}
+  html[data-theme="light"] .og-sheet-head{background:rgba(247,244,239,.995);border-bottom-color:rgba(28,24,18,.06)}
+  .og-sheet-head::before{content:'';position:absolute;left:50%;top:7px;transform:translateX(-50%);
+    width:40px;height:5px;border-radius:999px;background:rgba(255,255,255,.22)}
+  html[data-theme="light"] .og-sheet-head::before{background:rgba(28,24,18,.18)}
+  .og-sheet-t{font-size:16px;font-weight:600;letter-spacing:1px;color:var(--og-ink)}
+  .og-sheet-x{position:absolute;right:16px;top:14px;appearance:none;-webkit-appearance:none;cursor:pointer;
+    border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#cfe0fb;
+    border-radius:999px;font-size:13px;font-weight:600;padding:8px 15px;font-family:inherit}
+  html[data-theme="light"] .og-sheet-x{border-color:rgba(28,24,18,.12);background:rgba(28,24,18,.05);color:#3c4a5c}
+  #wsScrim,#ogMask{position:fixed;inset:0;z-index:57;background:rgba(4,6,10,.55);opacity:0;pointer-events:none;transition:opacity .24s ease}
+  #wsScrim.on,#ogMask.on{opacity:1;pointer-events:auto}
+  html[data-theme="light"] #wsScrim,html[data-theme="light"] #ogMask{background:rgba(60,50,40,.35)}
+  .ws3-panel .preset-list{max-height:none;overflow:visible}
+  .ws3-panel .preset-add.ws-url-add{display:grid;grid-template-columns:1fr;gap:8px}
+  .ws3-panel .preset-add.ws-url-add input{grid-column:1 / -1;width:100%;box-sizing:border-box}
+  .ws3-panel .preset-add.ws-url-add button{grid-column:1 / -1;width:100%;padding:11px 16px;font-size:14px}
+  .preset-item .pbtn.del{background:none;border:none;padding:0;width:34px;height:34px;border-radius:9px;color:#ff453a}
+  .preset-item .pbtn.del svg{width:18px;height:18px;display:block}
+  .preset-item .pbtn.del:active{background:rgba(255,69,58,.14)}
+  html[data-theme="light"] .preset-item .pbtn.del{color:#d70015}
+  .preset-item .pname, .preset-item .purl{cursor:text}
+  .preset-item .pname:active, .preset-item .purl:active{opacity:.62}
+  .ws-inline-edit{width:100%;box-sizing:border-box;padding:4px 8px;border-radius:8px;font-size:13.5px;
+    border:1px solid rgba(240,138,50,.5);background:rgba(255,255,255,.08);color:#e6eefb;outline:none}
+  html[data-theme="light"] .ws-inline-edit{background:#fff;border-color:rgba(209,105,26,.45);color:#1d2129}
+  .ws-search{width:100%;box-sizing:border-box;margin:0 0 10px;padding:10px 12px;border-radius:10px;
+    border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#e6eefb;outline:none;
+    -webkit-appearance:none;appearance:none}
+  .ws-search::placeholder{color:#7d8fa6}
+  html[data-theme="light"] .ws-search{background:rgba(255,255,255,.9);border-color:rgba(28,24,18,.12);color:#1d2129}
+  .preset-empty{padding:16px 2px;text-align:center;font-size:12.5px;color:#7d8fa6}
+  #ogSheet .content-area{display:block !important;max-height:none !important;overflow:visible !important;padding-bottom:6px}
+  #ogSheet .og-body{display:block}
 </style>
 </head>
 <body>
@@ -1671,7 +1802,7 @@ body{ background-color:transparent !important; background-image:none !important;
           <span class="arrow">›</span>
         </button>
       </div>
-      <div class="home-credits">Concept: EliceWoo<span class="hc-sep">·</span>Produced by: No Candy Magic<span class="hc-sep">·</span>v1.3.5</div>
+      <div class="home-credits">Concept: EliceWoo<span class="hc-sep">·</span>Produced by: No Candy Magic<span class="hc-sep">·</span>v1.0.0</div>
     </div>
   </div>
 
@@ -1931,16 +2062,67 @@ body{ background-color:transparent !important; background-image:none !important;
   <div class="app-page blank-page" id="workshopPage">
     <button class="kb-back-btn" id="workshopBackBtn" type="button" data-i18n="kb.back">‹ 返回</button>
     <div class="kb-scroll">
-      <div class="kb-card">
-        <div class="kb-head">
-          <div class="kb-head-left">
-            <h1 data-i18n="workshop.title">创意工坊</h1>
-          </div>
+      <div class="ws-flow">
+        <div class="ws-sec-head"><h1>预设设置</h1></div>
+        <div class="ws-icons" id="ws3Row">
+          <button type="button" class="ws-ibtn" data-ws3="0">
+            <span class="ws-ibtn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l9-9"/><path d="M14.5 4.2l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/><path d="M19 12.4l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg></span>
+            <span class="ws-ibtn-nm" data-i18n="set.magicPreset">魔术预设</span>
+          </button>
+          <button type="button" class="ws-ibtn" data-ws3="1">
+            <span class="ws-ibtn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3.2"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h8"/></svg></span>
+            <span class="ws-ibtn-nm" data-i18n="set.indexPreset">index预设</span>
+          </button>
+          <button type="button" class="ws-ibtn" data-ws3="2">
+            <span class="ws-ibtn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 13.4a4 4 0 005.7 0l2.3-2.3a4 4 0 10-5.7-5.7L11.4 7"/><path d="M13.4 10.6a4 4 0 00-5.7 0l-2.3 2.3a4 4 0 105.7 5.7l1.5-1.5"/></svg></span>
+            <span class="ws-ibtn-nm" data-i18n="set.urlPreset">URL预设</span>
+          </button>
         </div>
+        <div class="ws3-panel" data-ws3p="0">
+      <div class="preset-add">
+        <input id="presetShortcutInput" type="text" placeholder="添加新的魔术名称" maxlength="40">
+        <button type="button" id="presetShortcutAddBtn" data-i18n="set.add">添加</button>
+      </div>
+      <div class="preset-list" id="presetShortcutList"></div>
+      <div class="ios-row" style="display:none;">
+        <span data-i18n="set.selected">当前选中</span>
+        <select id="presetShortcutSelect" class="ios-select" style="max-width: 180px;"></select>
+      </div>
+        </div>
+        <div class="ws3-panel" data-ws3p="1">
+      <div class="ios-row">
+        <span data-i18n="set.currentLib">当前词库</span>
+        <select id="libSelect" class="ios-select" style="max-width: 180px;"></select>
+      </div>
+      <div class="ios-row" style="gap:8px;">
+        <button class="ios-btn" id="libRenameBtn" style="flex:1;" data-i18n="set.renameLib">重命名词库</button>
+        <button class="ios-btn" id="libAddBtn" style="flex:1;" data-i18n="set.newLib">新建词库</button>
+      </div>
+      <div class="preset-add">
+        <input id="mapKeyInput" type="text" placeholder="数字" maxlength="12" inputmode="numeric" style="flex: 0 0 80px;">
+        <input id="mapValInput" type="text" placeholder="替换文字" maxlength="40">
+        <button type="button" id="mapAddBtn" data-i18n="set.add">添加</button>
+      </div>
+      <input class="ws-search" id="mapSearchInput" type="search" placeholder="搜索数字或文字" maxlength="20" autocomplete="off">
+      <div class="preset-list" id="mapList"></div>
+      <div class="preset-empty" id="mapEmptyHint" style="display:none">没有匹配的条目</div>
+        </div>
+        <div class="ws3-panel" data-ws3p="2">
+      <div class="preset-add ws-url-add">
+        <input id="presetUrlNameInput" type="text" placeholder="网址名称" maxlength="40">
+        <input id="presetUrlLinkInput" type="text" placeholder="粘贴链接，可含 {input}" maxlength="300" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="button" id="presetUrlAddBtn" data-i18n="set.add">添加</button>
+      </div>
+      <div class="preset-list" id="presetUrlList"></div>
+      <div class="ios-row" style="display:none;">
+        <span data-i18n="set.selected">当前选中</span>
+        <select id="presetUrlSelect" class="ios-select" style="max-width: 180px;"></select>
+      </div>
+        </div>
+        <div class="ws-dots"></div>
+        <div class="ws-sec-head"><h1 data-i18n="workshop.title">创意工坊</h1></div>
         <div class="assist-display empty" id="workshopPlaceholder" data-i18n="workshop.empty">内容建设中</div>
         <div id="workshopList" class="ws-list"></div>
-
-
       </div>
     </div>
   </div>
@@ -2090,70 +2272,6 @@ body{ background-color:transparent !important; background-image:none !important;
               <div class="ios-row col">
                 <span data-i18n="set.kbDigits">键盘模式位数</span>
                 <div class="segmented-control" id="kbLenSegWrap" style="width:100%;"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="menu-section">
-        <div class="menu-card" data-target="contentMagic">
-          <div class="menu-card-title">预设设置</div>
-          <div class="menu-card-arrow">▶</div>
-        </div>
-        <div class="content-area" id="contentMagic">
-          <div class="ios-category">
-            <div class="ios-category-toggle" onclick="this.parentElement.classList.toggle('open')">
-              <div class="ios-cat-title" data-i18n="set.magicPreset">魔术预设</div>
-              <span class="caret">▼</span>
-            </div>
-            <div class="ios-category-body">
-              <div class="preset-add">
-                <input id="presetShortcutInput" type="text" placeholder="添加新的魔术名称" maxlength="40">
-                <button type="button" id="presetShortcutAddBtn" data-i18n="set.add">添加</button>
-              </div>
-              <div class="preset-list" id="presetShortcutList"></div>
-              <div class="ios-row" style="display:none;">
-                <span data-i18n="set.selected">当前选中</span>
-                <select id="presetShortcutSelect" class="ios-select" style="max-width: 180px;"></select>
-              </div>
-            </div>
-          </div>
-          <div class="ios-category">
-            <div class="ios-category-toggle" onclick="this.parentElement.classList.toggle('open')">
-              <div class="ios-cat-title" data-i18n="set.indexPreset">index预设</div>
-              <span class="caret">▼</span>
-            </div>
-            <div class="ios-category-body">
-              <div class="ios-row">
-                <span data-i18n="set.currentLib">当前词库</span>
-                <select id="libSelect" class="ios-select" style="max-width: 180px;"></select>
-              </div>
-              <div class="preset-add">
-                <input id="mapKeyInput" type="text" placeholder="数字" maxlength="12" inputmode="numeric" style="flex: 0 0 80px;">
-                <input id="mapValInput" type="text" placeholder="替换文字" maxlength="40">
-                <button type="button" id="mapAddBtn" data-i18n="set.add">添加</button>
-              </div>
-              <div class="preset-list" id="mapList"></div>
-              <div class="ios-row" style="gap:8px;">
-                <button class="ios-btn" id="libRenameBtn" style="flex:1;" data-i18n="set.renameLib">重命名词库</button>
-                <button class="ios-btn" id="libAddBtn" style="flex:1;" data-i18n="set.newLib">新建词库</button>
-              </div>
-            </div>
-          </div>
-          <div class="ios-category">
-            <div class="ios-category-toggle" onclick="this.parentElement.classList.toggle('open')">
-              <div class="ios-cat-title" data-i18n="set.urlPreset">URL预设</div>
-              <span class="caret">▼</span>
-            </div>
-            <div class="ios-category-body">
-              <div class="preset-add">
-                <input id="presetUrlNameInput" type="text" placeholder="网址名称" maxlength="40">
-                <button type="button" id="presetUrlAddBtn" data-i18n="set.add">添加</button>
-              </div>
-              <div class="preset-list" id="presetUrlList"></div>
-              <div class="ios-row" style="display:none;">
-                <span data-i18n="set.selected">当前选中</span>
-                <select id="presetUrlSelect" class="ios-select" style="max-width: 180px;"></select>
               </div>
             </div>
           </div>
@@ -2374,7 +2492,7 @@ body{ background-color:transparent !important; background-image:none !important;
       'pos.title': '设置跳转区域', 'pos.hint': '在主屏预览图上拖动调整跳转区域的位置和大小', 'pos.save': '保存并关闭', 'pos.reset': '重置',
       'picker.title': '请选择',
       'ph.title': '输入密码', 'ph.emergency': '紧急情况', 'ph.delete': '删除',
-      'ph.addMagic': '添加新的魔术名称', 'ph.number': '数字', 'ph.replaceText': '替换文字', 'ph.urlName': '网址名称',
+      'ph.addMagic': '添加新的魔术名称', 'ph.number': '数字', 'ph.replaceText': '替换文字', 'ph.urlName': '网址名称', 'ph.urlLink': '粘贴链接，可含 {input}', 'ph.mapSearch': '搜索数字或文字', 'ph.mapEmpty': '没有匹配的条目',
       'unit.digit': '位', 'unit.second': '秒',
       'kb.stateStart': '开 始', 'kb.stateCancel': '取 消', 'kb.stateReJump': '取消跳转', 'kb.stateRestart': '重新开始',
       'kb.jumpOpen': '立即打开', 'kb.noJump': '不跳转', 'kb.unselected': '未选择',
@@ -2437,7 +2555,7 @@ body{ background-color:transparent !important; background-image:none !important;
       'pos.title': 'Jump Area', 'pos.hint': 'Drag on the home preview to move and resize the jump area', 'pos.save': 'Save & Close', 'pos.reset': 'Reset',
       'picker.title': 'Select',
       'ph.title': 'Passcode', 'ph.emergency': 'Emergency', 'ph.delete': 'Delete',
-      'ph.addMagic': 'New magic name', 'ph.number': 'Number', 'ph.replaceText': 'Replacement', 'ph.urlName': 'URL name',
+      'ph.addMagic': 'New magic name', 'ph.number': 'Number', 'ph.replaceText': 'Replacement', 'ph.urlName': 'URL name', 'ph.urlLink': 'Paste link, may include {input}', 'ph.mapSearch': 'Search number or text', 'ph.mapEmpty': 'No matches',
       'unit.digit': 'digits', 'unit.second': 's',
       'kb.stateStart': 'Start', 'kb.stateCancel': 'Cancel', 'kb.stateReJump': 'Cancel Jump', 'kb.stateRestart': 'Restart',
       'kb.jumpOpen': 'Open Now', 'kb.noJump': 'No Jump', 'kb.unselected': 'None selected',
@@ -2485,7 +2603,7 @@ body{ background-color:transparent !important; background-image:none !important;
   ];
   var I18N_PH = [
     ['#titleInput', 'ph.title'], ['#emergencyInput', 'ph.emergency'], ['#deleteInput', 'ph.delete'],
-    ['#presetShortcutInput', 'ph.addMagic'], ['#mapKeyInput', 'ph.number'], ['#mapValInput', 'ph.replaceText'], ['#presetUrlNameInput', 'ph.urlName']
+    ['#presetShortcutInput', 'ph.addMagic'], ['#mapKeyInput', 'ph.number'], ['#mapValInput', 'ph.replaceText'], ['#presetUrlNameInput', 'ph.urlName'], ['#presetUrlLinkInput', 'ph.urlLink'], ['#mapSearchInput', 'ph.mapSearch']
   ];
 
   function setElTextKeepInput(el, str) {
@@ -3228,16 +3346,35 @@ body{ background-color:transparent !important; background-image:none !important;
     libIndex: 0
   };
 
-  var KB_SHORTCUTS = [
-    '壁纸预言', '备忘录纸牌预言', '相册预言', '备忘录ESP预言',
-    'Twin stars', '闹钟预言', '电话预言', '计算器预言',
-    '礼物之信', '星座运势', '黄历运势'
-  ];
+  /* 预设默认留空：内容全部来自创意工坊「下载」过的条目 + 自定义 */
+  var KB_SHORTCUTS = [];
+  var KB_URLS = [];
 
-  var KB_URLS = [
-    { name: '示例网址', url: 'https://www.example.com/?code={input}' },
-    { name: '搜索页', url: 'https://www.example.com/search?q={input}' }
-  ];
+  /* 已下载的工坊条目（下载后才进预设） */
+  var DL_KEY = 'sonder_dl_v1';
+  function dlLoad() {
+    try { var d = JSON.parse(localStorage.getItem(DL_KEY) || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; }
+  }
+  function dlSave(list) { try { localStorage.setItem(DL_KEY, JSON.stringify(list)); } catch (e) {} }
+  function dlHas(name) { return dlLoad().some(function (x) { return x && x.name === name; }); }
+  function dlAdd(item) {
+    var list = dlLoad();
+    if (list.some(function (x) { return x && x.name === item.name; })) return;
+    list.unshift({ name: item.name, url: item.url, icon: item.icon || 'bolt', lang: item.lang || 'zh', at: Date.now() });
+    dlSave(list);
+  }
+  function dlRemove(name) {
+    dlSave(dlLoad().filter(function (x) { return x && x.name !== name; }));
+  }
+  function presetNames() {
+    var out = dlLoad().map(function (x) { return x.name; });
+    KB_SHORTCUTS.forEach(function (n) { if (n && out.indexOf(n) === -1) out.push(n); });
+    return out;
+  }
+  function presetUrlList() {
+    /* URL预设与下载无关：只放自定义网址 */
+    return KB_URLS.filter(function (u) { return u && u.name && u.url; }).map(function (u) { return { name: u.name, url: u.url }; });
+  }
 
   /* 扑克牌词库：1 黑桃 / 2 红心 / 3 梅花 / 4 方块 + 01~13 牌面 → 101~413 */
   function buildPokerDeck() {
@@ -3257,8 +3394,27 @@ body{ background-color:transparent !important; background-image:none !important;
     return list;
   }
 
+  /* Card 词库：101~113 黑桃(s) / 201~213 红心(h) / 301~313 梅花(c) / 401~413 方块(d) */
+  function buildCardDeck() {
+    var suits = [
+      { code: 1, letter: 's' },
+      { code: 2, letter: 'h' },
+      { code: 3, letter: 'c' },
+      { code: 4, letter: 'd' }
+    ];
+    var ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    var list = [];
+    suits.forEach(function(suit) {
+      ranks.forEach(function(rank, i) {
+        list.push({ key: String(suit.code) + ('0' + (i + 1)).slice(-2), value: rank + suit.letter });
+      });
+    });
+    return list;
+  }
+
   var KB_LIBS = [
-    { name: '扑克牌', items: buildPokerDeck() }
+    { name: '扑克牌', items: buildPokerDeck() },
+    { name: 'Card', items: buildCardDeck() }
   ];
 
   var KB = Object.assign({}, kbDefaults);
@@ -3301,10 +3457,50 @@ body{ background-color:transparent !important; background-image:none !important;
         KB_LIBS = [{ name: '扑克牌', items: deck }];
         changed = true;
       }
+      if (!KB_LIBS.some(function(l){ return l && l.name === 'Card'; })) {
+        KB_LIBS.push({ name: 'Card', items: buildCardDeck() });
+        changed = true;
+      }
       if (kbCurrentLibIndex >= KB_LIBS.length) { kbCurrentLibIndex = 0; changed = true; }
       if (changed) kbSave();
     } catch (e) {}
   })();
+
+  /* 一次性清零旧的默认预设（v1.0.0） */
+  (function () {
+    try {
+      if (localStorage.getItem('sonder_preset_reset_v1')) return;
+      KB_SHORTCUTS = []; KB_URLS = [];
+      kbCurrentShortcut = ''; kbCurrentUrl = '';
+      localStorage.setItem('sonder_preset_reset_v1', '1');
+      kbSave();
+    } catch (e) {}
+  })();
+
+  /* 站内输入弹层：iOS/PWA 里 window.prompt 会被拦截，改用自建弹层 */
+  function wsAsk(title, defVal, cb) {
+    var wrap = document.createElement('div');
+    wrap.className = 'ws-ask';
+    wrap.innerHTML = '<div class="ws-ask-box"><div class="ws-ask-t"></div>' +
+      '<input class="ws-ask-i" type="text" maxlength="24" autocomplete="off">' +
+      '<div class="ws-ask-row"><button type="button" class="ws-ask-c">取消</button>' +
+      '<button type="button" class="ws-ask-ok">确定</button></div></div>';
+    document.body.appendChild(wrap);
+    wrap.querySelector('.ws-ask-t').textContent = title || '';
+    var inp = wrap.querySelector('.ws-ask-i');
+    inp.value = defVal || '';
+    setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) {} }, 60);
+    function close() { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }
+    wrap.querySelector('.ws-ask-c').addEventListener('click', close);
+    wrap.querySelector('.ws-ask-ok').addEventListener('click', function () {
+      var v = inp.value; close(); if (cb) cb(v);
+    });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var v = inp.value; close(); if (cb) cb(v); } });
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+  }
+
+  /* 苹果风格的线性垃圾桶 */
+  var OG_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.2 7V5.3A1.3 1.3 0 0110.5 4h3a1.3 1.3 0 011.3 1.3V7"/><path d="M6.6 7l.75 12.1A1.9 1.9 0 009.24 21h5.52a1.9 1.9 0 001.89-1.9L17.4 7"/><path d="M10.2 10.8v5.6M13.8 10.8v5.6"/></svg>';
 
   function kbSave() {
     try {
@@ -3389,8 +3585,9 @@ body{ background-color:transparent !important; background-image:none !important;
       return 'shortcuts://run-shortcut?name=' + encodeURIComponent(kbCurrentShortcut) + '&input={input}';
     }
     var url = '';
-    for (var i = 0; i < KB_URLS.length; i++) {
-      if (KB_URLS[i].name === kbCurrentUrl) { url = KB_URLS[i].url; break; }
+    var _urls = presetUrlList();
+    for (var i = 0; i < _urls.length; i++) {
+      if (_urls[i].name === kbCurrentUrl) { url = _urls[i].url; break; }
     }
     if (!url) return '';
     if (!/^[a-zA-Z][a-zA-Z0-9+.\-]*:/.test(url)) url = 'https://' + url;
@@ -3652,7 +3849,7 @@ body{ background-color:transparent !important; background-image:none !important;
   document.getElementById('qbTargetBtn').addEventListener('click', function() {
     var opts = [];
     if (KB.jumpType === 'shortcut') {
-      KB_SHORTCUTS.forEach(function(name) {
+      presetNames().forEach(function(name) {
         opts.push({ value: name, label: name });
       });
       openPicker(t('picker.shortcut'), opts, kbCurrentShortcut, function(v) {
@@ -3661,7 +3858,7 @@ body{ background-color:transparent !important; background-image:none !important;
         updateKbUI();
       });
     } else {
-      KB_URLS.forEach(function(item) {
+      presetUrlList().forEach(function(item) {
         opts.push({ value: item.name, label: item.name + '  ·  ' + item.url });
       });
       openPicker(t('picker.url'), opts, kbCurrentUrl, function(v) {
@@ -3898,8 +4095,8 @@ body{ background-color:transparent !important; background-image:none !important;
     if (KB.jumpType === 'none') { sel.disabled = true; return; }
     sel.disabled = false;
     var list = KB.jumpType === 'shortcut'
-      ? KB_SHORTCUTS.slice()
-      : KB_URLS.map(function(u) { return u.name; });
+      ? presetNames()
+      : presetUrlList().map(function(u) { return u.name; });
     var cur = KB.jumpType === 'shortcut' ? kbCurrentShortcut : kbCurrentUrl;
     list.forEach(function(name) {
       var opt = document.createElement('option');
@@ -4037,7 +4234,7 @@ body{ background-color:transparent !important; background-image:none !important;
     list.innerHTML = '';
     sel.innerHTML = '';
 
-    KB_SHORTCUTS.forEach(function(name, idx) {
+    presetNames().forEach(function(name) {
       var item = document.createElement('div');
       item.className = 'preset-item';
       var span = document.createElement('span');
@@ -4047,13 +4244,16 @@ body{ background-color:transparent !important; background-image:none !important;
 
       var del = document.createElement('button');
       del.className = 'pbtn del';
-      del.textContent = '🗑';
+      del.innerHTML = OG_TRASH;
       del.addEventListener('click', function() {
-        if (KB_SHORTCUTS.length <= 1) return;
-        KB_SHORTCUTS.splice(idx, 1);
-        if (kbCurrentShortcut === name) kbCurrentShortcut = KB_SHORTCUTS[0] || '';
+        var wasDl = dlHas(name);
+        dlRemove(name);
+        KB_SHORTCUTS = KB_SHORTCUTS.filter(function (x) { return x !== name; });
+        var rest = presetNames();
+        if (kbCurrentShortcut === name) kbCurrentShortcut = rest[0] || '';
         kbSave();
         renderPresetShortcuts();
+        renderWorkshopList();
       });
       item.appendChild(del);
       list.appendChild(item);
@@ -4071,7 +4271,7 @@ body{ background-color:transparent !important; background-image:none !important;
   document.getElementById('presetShortcutAddBtn').addEventListener('click', function() {
     var input = document.getElementById('presetShortcutInput');
     var name = input.value.trim();
-    if (!name || KB_SHORTCUTS.indexOf(name) !== -1) return;
+    if (!name || KB_SHORTCUTS.indexOf(name) !== -1 || dlHas(name)) return;
     KB_SHORTCUTS.push(name);
     input.value = '';
     kbSave();
@@ -4084,13 +4284,155 @@ body{ background-color:transparent !important; background-image:none !important;
     updateCurrentPresetLabel();
   });
 
+  /* ==== 抽屉通用：按可视区定位 + 下拉关闭 ==== */
+  function ogPlace(el){
+    var vv = window.visualViewport;
+    var vh = Math.round(vv ? vv.height : window.innerHeight);
+    var top = Math.round(vh * 0.13);
+    el.style.top = top + 'px';
+    el.style.bottom = 'auto';
+    el.style.height = (vh - top) + 'px';
+    el.style.maxHeight = (vh - top) + 'px';
+  }
+  function ogSwipe(el, onClose){
+    var st = 0, dy = 0, drag = false;
+    el.addEventListener('touchstart', function(e){
+      if (el.scrollTop > 0) return;
+      drag = true; st = e.touches[0].clientY; dy = 0; el.style.transition = 'none';
+    }, {passive:true});
+    el.addEventListener('touchmove', function(e){
+      if (!drag) return;
+      var d = e.touches[0].clientY - st;
+      dy = d > 0 ? d : 0;
+      if (dy > 0) el.style.transform = 'translateY(' + dy + 'px)';
+    }, {passive:true});
+    el.addEventListener('touchend', function(){
+      if (!drag) return;
+      drag = false;
+      el.style.transition = 'transform .28s cubic-bezier(.2,.8,.2,1)';
+      if (dy > 110) {
+        el.style.transform = 'translateY(100%)';
+        setTimeout(function(){ onClose(); el.style.transform = ''; el.style.transition = ''; }, 250);
+      } else {
+        el.style.transform = 'translateY(0)';
+      }
+      dy = 0;
+    });
+    el.addEventListener('touchcancel', function(){ drag = false; el.style.transform = 'translateY(0)'; });
+  }
+  function ogMakeHead(el){
+    if (el.querySelector('.og-sheet-head')) return;
+    var h = document.createElement('div');
+    h.className = 'og-sheet-head';
+    h.innerHTML = '<span class="og-sheet-t"></span>';
+    el.insertBefore(h, el.firstChild);
+  }
+
+  /* ==== 创意工坊：三个预设抽屉 ==== */
+  (function bindWs3(){
+    var row = document.getElementById('ws3Row');
+    if (!row) return;
+    var scrim = document.getElementById('wsScrim');
+    if (!scrim) { scrim = document.createElement('div'); scrim.id = 'wsScrim'; document.body.appendChild(scrim); }
+    document.querySelectorAll('.ws3-panel').forEach(function(p){
+      ogMakeHead(p);
+      ogSwipe(p, closeSheet);
+    });
+    function closeSheet(){
+      document.querySelectorAll('.ws3-panel.on').forEach(function(p){
+        p.classList.remove('on'); p.style.transform = ''; p.style.transition = '';
+      });
+      document.querySelectorAll('.ws-ibtn.on').forEach(function(b){ b.classList.remove('on'); });
+      scrim.classList.remove('on');
+    }
+    scrim.addEventListener('click', closeSheet);
+    row.addEventListener('click', function(e){
+      var b = e.target.closest('.ws-ibtn');
+      if (!b) return;
+      var i = b.getAttribute('data-ws3');
+      var wasOpen = b.classList.contains('on');
+      closeSheet();
+      if (wasOpen) return;
+      var p = document.querySelector('.ws3-panel[data-ws3p="' + i + '"]');
+      if (!p) return;
+      b.classList.add('on');
+      var nm = b.querySelector('.ws-ibtn-nm');
+      var t = p.querySelector('.og-sheet-t');
+      if (t) t.textContent = nm ? nm.textContent : '';
+      document.body.appendChild(p);
+      p.classList.add('on');
+      ogPlace(p);
+      [120, 420].forEach(function(ms){ setTimeout(function(){ if (p.classList.contains('on')) ogPlace(p); }, ms); });
+      setTimeout(function(){ p.scrollTop = 0; }, 20);
+      scrim.classList.add('on');
+    });
+    window.addEventListener('resize', function(){ var p = document.querySelector('.ws3-panel.on'); if (p) ogPlace(p); });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', function(){ var p = document.querySelector('.ws3-panel.on'); if (p) ogPlace(p); });
+    }
+  })();
+
+  /* ==== 主设置：四个分区改成抽屉 ==== */
+  (function bindSettingsSheet(){
+    var st = document.getElementById('settings');
+    if (!st) return;
+    var mask = document.createElement('div'); mask.id = 'ogMask'; st.appendChild(mask);
+    var sheet = document.createElement('div'); sheet.id = 'ogSheet';
+    sheet.innerHTML = '<div class="og-sheet-head"><span class="og-sheet-t"></span></div>';
+    var body = document.createElement('div'); body.className = 'og-body';
+    sheet.appendChild(body);
+    st.appendChild(sheet);
+    var cur = null, origin = null, next = null;
+    function close(){
+      if (cur && origin) { origin.insertBefore(cur, next || null); cur.classList.remove('active'); }
+      cur = null; origin = null; next = null;
+      sheet.classList.remove('on'); sheet.style.transform = '';
+      mask.classList.remove('on');
+      document.querySelectorAll('#settings .menu-card.active').forEach(function(c){ c.classList.remove('active'); });
+      document.querySelectorAll('#settings .menu-section.active').forEach(function(x){ x.classList.remove('active'); });
+    }
+    ogSwipe(sheet, close);
+    mask.addEventListener('click', close);
+    var grid = document.querySelector('.top-menu-grid');
+    if (grid) grid.addEventListener('click', function(e){
+      var card = e.target.closest('.menu-card');
+      if (!card) return;
+      e.stopPropagation();
+      e.preventDefault();
+      var area = document.getElementById(card.getAttribute('data-target'));
+      if (!area) return;
+      var same = (cur === area);
+      close();
+      if (same) return;
+      cur = area; origin = area.parentNode; next = area.nextSibling;
+      var ttl = card.querySelector('.menu-card-title');
+      sheet.querySelector('.og-sheet-t').textContent = ttl ? ttl.textContent : '';
+      card.classList.add('active');
+      var sec = card.closest('.menu-section');
+      if (sec) sec.classList.add('active');
+      body.appendChild(area);
+      area.classList.add('active');
+      sheet.classList.add('on');
+      ogPlace(sheet);
+      [120, 420].forEach(function(ms){ setTimeout(function(){ if (sheet.classList.contains('on')) ogPlace(sheet); }, ms); });
+      setTimeout(function(){ sheet.scrollTop = 0; }, 20);
+      mask.classList.add('on');
+    }, true);
+    ['closeSettings', 'closeSettingsBottom'].forEach(function(id){
+      var b = document.getElementById(id);
+      if (b) b.addEventListener('click', close);
+    });
+    window.addEventListener('resize', function(){ if (sheet.classList.contains('on')) ogPlace(sheet); });
+  })();
+
+
   function renderPresetUrls() {
     var list = document.getElementById('presetUrlList');
     var sel = document.getElementById('presetUrlSelect');
     list.innerHTML = '';
     sel.innerHTML = '';
 
-    KB_URLS.forEach(function(item, idx) {
+    presetUrlList().forEach(function(item) {
       var row = document.createElement('div');
       row.className = 'preset-item';
       var name = document.createElement('span');
@@ -4104,13 +4446,14 @@ body{ background-color:transparent !important; background-image:none !important;
 
       var del = document.createElement('button');
       del.className = 'pbtn del';
-      del.textContent = '🗑';
+      del.innerHTML = OG_TRASH;
       del.addEventListener('click', function() {
-        if (KB_URLS.length <= 1) return;
-        KB_URLS.splice(idx, 1);
-        if (kbCurrentUrl === item.name) kbCurrentUrl = KB_URLS[0] ? KB_URLS[0].name : '';
+        KB_URLS = KB_URLS.filter(function (x) { return x.name !== item.name; });
+        var rest = presetUrlList();
+        if (kbCurrentUrl === item.name) kbCurrentUrl = rest[0] ? rest[0].name : '';
         kbSave();
         renderPresetUrls();
+        renderWorkshopList();
       });
       row.appendChild(del);
       list.appendChild(row);
@@ -4127,14 +4470,16 @@ body{ background-color:transparent !important; background-image:none !important;
 
   document.getElementById('presetUrlAddBtn').addEventListener('click', function() {
     var nameInput = document.getElementById('presetUrlNameInput');
+    var linkInput = document.getElementById('presetUrlLinkInput');
     var name = nameInput.value.trim();
-    if (!name || KB_URLS.some(function(u) { return u.name === name; })) return;
-    var url = prompt(t('prompt.url'), 'https://');
-    if (url === null) return;
-    url = url.trim();
-    if (!url) return;
+    var url = (linkInput.value || '').trim();
+    if (!name) { nameInput.focus(); return; }
+    if (KB_URLS.some(function(u) { return u.name === name; })) { nameInput.focus(); return; }
+    if (!url) { linkInput.focus(); return; }
+    if (!/^[a-zA-Z][a-zA-Z0-9+.\-]*:/.test(url)) url = 'https://' + url;
     KB_URLS.push({ name: name, url: url });
     nameInput.value = '';
+    linkInput.value = '';
     kbSave();
     renderPresetUrls();
   });
@@ -4210,12 +4555,12 @@ body{ background-color:transparent !important; background-image:none !important;
       row.appendChild(key);
       var val = document.createElement('span');
       val.className = 'purl';
-      val.textContent = '→ ' + item.value;
+      val.textContent = item.value;
       row.appendChild(val);
 
       var del = document.createElement('button');
       del.className = 'pbtn del';
-      del.textContent = '🗑';
+      del.innerHTML = OG_TRASH;
       del.addEventListener('click', function() {
         lib.items.splice(idx, 1);
         kbSave();
@@ -4223,9 +4568,70 @@ body{ background-color:transparent !important; background-image:none !important;
         renderLibs();
       });
       row.appendChild(del);
+      row.setAttribute('data-k', (item.key + ' ' + item.value).toLowerCase());
+      row.setAttribute('data-idx', idx);
       list.appendChild(row);
     });
+    applyMapFilter();
   }
+
+  function applyMapFilter() {
+    var inp = document.getElementById('mapSearchInput');
+    var q = inp ? (inp.value || '').trim().toLowerCase() : '';
+    var rows = document.querySelectorAll('#mapList .preset-item');
+    var shown = 0;
+    rows.forEach(function(r){
+      var hit = !q || (r.getAttribute('data-k') || '').indexOf(q) !== -1;
+      r.style.display = hit ? '' : 'none';
+      if (hit) shown++;
+    });
+    var empty = document.getElementById('mapEmptyHint');
+    if (empty) empty.style.display = (rows.length && shown === 0) ? '' : 'none';
+  }
+
+  document.getElementById('mapSearchInput').addEventListener('input', applyMapFilter);
+
+  /* 点条目里的数字或文字，就地改这一格，不用整行删掉重建 */
+  document.getElementById('mapList').addEventListener('click', function(e){
+    var cell = e.target.closest('.pname, .purl');
+    if (!cell || cell.querySelector('input')) return;
+    var row = cell.closest('.preset-item');
+    if (!row) return;
+    var idx = Number(row.getAttribute('data-idx'));
+    var lib = currentLib();
+    var item = lib.items[idx];
+    if (!item) return;
+    var isKey = cell.classList.contains('pname');
+    var inp = document.createElement('input');
+    inp.className = 'ws-inline-edit';
+    inp.type = 'text';
+    inp.value = isKey ? item.key : item.value;
+    inp.maxLength = isKey ? 12 : 40;
+    if (isKey) { inp.inputMode = 'numeric'; }
+    cell.textContent = '';
+    cell.appendChild(inp);
+    try { inp.focus(); inp.select(); } catch (err) {}
+    var done = false;
+    function commit(){
+      if (done) return;
+      done = true;
+      var v = (inp.value || '').trim();
+      if (isKey) {
+        if (!/^[0-9]+$/.test(v) || lib.items.some(function(o, i2){ return i2 !== idx && o.key === v; })) { renderMapItems(); return; }
+        item.key = v;
+      } else {
+        if (!v) { renderMapItems(); return; }
+        item.value = v;
+      }
+      kbSave();
+      renderMapItems();
+    }
+    inp.addEventListener('blur', commit);
+    inp.addEventListener('keydown', function(ev){
+      if (ev.key === 'Enter') { ev.preventDefault(); commit(); }
+      else if (ev.key === 'Escape') { done = true; renderMapItems(); }
+    });
+  });
 
   document.getElementById('mapAddBtn').addEventListener('click', function() {
     var keyInput = document.getElementById('mapKeyInput');
@@ -4245,26 +4651,26 @@ body{ background-color:transparent !important; background-image:none !important;
   });
 
   document.getElementById('libAddBtn').addEventListener('click', function() {
-    var name = prompt(t('prompt.newLib'), 'My deck');
-    if (!name) return;
-    name = name.trim();
-    if (!name || KB_LIBS.some(function(l) { return l.name === name; })) return;
-    KB_LIBS.push({ name: name, items: [] });
-    kbCurrentLibIndex = KB_LIBS.length - 1;
-    kbSave();
-    renderLibs();
-    renderMapItems();
+    wsAsk(t('prompt.newLib'), '', function(raw) {
+      var name = raw.trim();
+      if (!name || KB_LIBS.some(function(l) { return l.name === name; })) return;
+      KB_LIBS.push({ name: name, items: [] });
+      kbCurrentLibIndex = KB_LIBS.length - 1;
+      kbSave();
+      renderLibs();
+      renderMapItems();
+    });
   });
 
   document.getElementById('libRenameBtn').addEventListener('click', function() {
     var lib = currentLib();
-    var name = prompt(t('prompt.renameLib'), lib.name);
-    if (!name) return;
-    name = name.trim();
-    if (!name || KB_LIBS.some(function(l, i) { return i !== kbCurrentLibIndex && l.name === name; })) return;
-    lib.name = name;
-    kbSave();
-    renderLibs();
+    wsAsk(t('prompt.renameLib'), lib.name, function(raw) {
+      var name = raw.trim();
+      if (!name || KB_LIBS.some(function(l, i) { return i !== kbCurrentLibIndex && l.name === name; })) return;
+      lib.name = name;
+      kbSave();
+      renderLibs();
+    });
   });
 
   /* ================= 图片压缩与上传（修复三张图保存） ================= */
@@ -4534,12 +4940,12 @@ body{ background-color:transparent !important; background-image:none !important;
     if (KB.jumpType === 'none') return;
     var opts = [];
     if (KB.jumpType === 'shortcut') {
-      KB_SHORTCUTS.forEach(function(name) { opts.push({ value: name, label: name }); });
+      presetNames().forEach(function(name) { opts.push({ value: name, label: name }); });
       openPicker(t('picker.shortcut'), opts, kbCurrentShortcut, function(v) {
         kbCurrentShortcut = v; kbSave(); refreshLockQuickPanel();
       });
     } else {
-      KB_URLS.forEach(function(item) { opts.push({ value: item.name, label: item.name + '  ·  ' + item.url }); });
+      presetUrlList().forEach(function(item) { opts.push({ value: item.name, label: item.name + '  ·  ' + item.url }); });
       openPicker(t('picker.url'), opts, kbCurrentUrl, function(v) {
         kbCurrentUrl = v; kbSave(); refreshLockQuickPanel();
       });
@@ -5190,13 +5596,30 @@ body{ background-color:transparent !important; background-image:none !important;
       });
     };
     var dlText = lang === 'en' ? 'Get' : '下载';
-    box.innerHTML = list.map(function (it) {
-      return '<a class="ws-sc" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">' +
+    var gotText = lang === 'en' ? 'Saved' : '已下载';
+    var got = {};
+    dlLoad().forEach(function (x) { if (x && x.name) got[x.name] = 1; });
+    WS_LAST = list;
+    box.innerHTML = list.map(function (it, i) {
+      var has = !!got[it.name];
+      return '<a class="ws-sc' + (has ? ' got' : '') + '" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer" data-i="' + i + '">' +
         wsIconTile(it.icon) +
         '<span class="ws-nm">' + esc(it.name) + '</span>' +
-        '<span class="ws-dl">' + dlText + '</span></a>';
+        '<span class="ws-dl">' + (has ? gotText : dlText) + '</span></a>';
     }).join('');
   }
+
+  var WS_LAST = [];
+  /* 点一下卡片＝下载：记进预设，之后预设里就能选 */
+  document.getElementById('workshopList').addEventListener('click', function (e) {
+    var a = e.target.closest('.ws-sc');
+    if (!a) return;
+    var it = WS_LAST[Number(a.getAttribute('data-i')) || 0];
+    if (!it) return;
+    dlAdd(it);
+    if (typeof renderPresetShortcuts === 'function') { try { renderPresetShortcuts(); } catch (e2) {} }
+    setTimeout(function () { renderWorkshopList(); }, 60);
+  });
   function renderWorkshopList() {
     var lang = 'zh';
     try { if (typeof lockConfig !== 'undefined' && lockConfig && lockConfig.appLang === 'en') lang = 'en'; } catch (e) {}
@@ -5241,6 +5664,7 @@ body{ background-color:transparent !important; background-image:none !important;
   document.getElementById('btnWorkshop').addEventListener('click', function () {
     showPage('workshopPage');
     renderWorkshopList();
+    try { renderPresetShortcuts(); renderPresetUrls(); renderLibs(); renderMapItems(); renderCurrentPresetSelect(); updateCurrentPresetLabel(); } catch (e) {}
   });
   document.getElementById('workshopBackBtn').addEventListener('click', function () {
     showPage('homePage');
@@ -5405,11 +5829,46 @@ body{ background-color:transparent !important; background-image:none !important;
 })();
 </script>
 <script>
-/* PWA：注册离线壳 */
+/* PWA：注册离线壳 + 有新版本时提醒点一下更新 */
 (function(){
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  if (!('serviceWorker' in navigator)) return;
+  if (!(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
+
+  var had = !!navigator.serviceWorker.controller;
+
+  function showUpdate(){
+    if (document.getElementById('ogUpdate')) return;
+    var bar = document.createElement('div');
+    bar.id = 'ogUpdate';
+    bar.innerHTML = '<span class="dot"></span><span>有新版本</span><span class="go">立即更新</span>';
+    document.body.appendChild(bar);
+    requestAnimationFrame(function(){ bar.classList.add('on'); });
+    var done = false;
+    bar.addEventListener('click', function(){
+      if (done) return;
+      done = true;
+      bar.querySelector('.go').textContent = '更新中…';
+      try { navigator.serviceWorker.getRegistration().then(function(r){ if (r && r.waiting) r.waiting.postMessage({type:'SKIP_WAITING'}); }); } catch(e){}
+      setTimeout(function(){ location.reload(); }, 900);
+    });
   }
+
+  navigator.serviceWorker.register('./sw.js').then(function(reg){
+    try { reg.update(); } catch(e) {}
+    setTimeout(function(){ try { reg.update(); } catch(e) {} }, 2000);
+    if (reg.waiting && had) showUpdate();
+    reg.addEventListener('updatefound', function(){
+      var sw = reg.installing;
+      if (!sw) return;
+      sw.addEventListener('statechange', function(){
+        if (sw.state === 'installed' && navigator.serviceWorker.controller) showUpdate();
+      });
+    });
+  }).catch(function(){});
+
+  navigator.serviceWorker.addEventListener('controllerchange', function(){
+    if (had) showUpdate();
+  });
 })();
 </script>
 </body>
