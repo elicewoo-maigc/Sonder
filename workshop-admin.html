@@ -698,7 +698,16 @@
   }
 
   /* ---------- 线上存储（/admin/shortcuts） ---------- */
-  function scPost(path, body) {
+  /* 表还没建时（relation "public.shortcuts" does not exist）自动建表并重试一次 */
+  var scInitTried = false;
+  function scInit() {
+    return fetch(API_BASE + '/admin/shortcuts/init', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ adminPassword: getKey() })
+    }).then(function (res) { return res.json().catch(function () { return {}; }); });
+  }
+  function scPost(path, body, retried) {
     var payload = body || {};
     payload.adminPassword = getKey();
     return fetch(API_BASE + path, {
@@ -710,6 +719,15 @@
         if (res.ok && d && d.success === true) return d;
         throw new Error((d && (d.message || d.error)) || ('HTTP ' + res.status));
       });
+    }).catch(function (err) {
+      var msg = String((err && err.message) || '');
+      if (!retried && /does not exist|不存在/i.test(msg)) {
+        return scInit().then(function (r) {
+          if (r && r.success === true) return scPost(path, body, true);
+          throw new Error((r && r.message) || msg);
+        });
+      }
+      throw err;
     });
   }
   function scDesc(it) { return JSON.stringify({ l: it.lang || 'zh', i: it.icon || 'bolt' }); }
