@@ -11,7 +11,7 @@ Sonder 星诗 · 正式版 v1.0.0
 index.html              主应用（锁屏 / 键盘 / 助手 / 创意工坊 / 设置）
 login.html              登录页（门禁：读取 my_web_token / my_entry）
 assistant.html          助手页（my_entry = assist 时跳转到这里）
-sw.js                   Service Worker（缓存 sonder-shell-v101，含自动更新提示）
+sw.js                   Service Worker（缓存 sonder-shell-v102，含自动更新提示）
 manifest.json           主应用 PWA 清单
 assistant-manifest.json 助手页 PWA 清单
 *.png                   图标（含 apple-touch 与 maskable）
@@ -38,3 +38,5 @@ Android：Chrome 打开 → 菜单 → 安装应用 / 添加到主屏幕。
    邀请码做成等宽条并带一键复制、删除账号明确叫「删除用户」。
 10. 控制台备注标签改为 用户 / 朋友 / 测试账号；归属新增「测试」，底部新增「测试用户」分页。
 11. 账号总数并入「新建邀请码」页底部（总览网格），不再单独占一个分页。
+12. 控制台进入「线上版 / 下架版」时改为从线上接口拉取列表（本机未同步的草稿仍保留），
+    不再出现「线上明明有内容、控制台却显示 0 条」。

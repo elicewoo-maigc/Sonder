@@ -776,6 +776,31 @@
 
   var db = load();
   var editingId = '';
+
+  /* 线上为准：拉取 /admin/shortcuts/list，覆盖本机缓存（没有 sid 的草稿保留） */
+  function scPullOnline() {
+    if (!getKey()) return Promise.resolve();
+    return scPost('/admin/shortcuts/list').then(function (d) {
+      var rows = (d && Array.isArray(d.data)) ? d.data : [];
+      var remote = rows.map(function (r) {
+        var meta = {};
+        try { meta = JSON.parse(r.desc || '{}') || {}; } catch (e) {}
+        var at = Date.parse(r.created_at || '') || Date.now();
+        return {
+          id: uid(), sid: r.id, lang: meta.l || 'zh',
+          name: r.name || '', url: r.url || '',
+          icon: meta.i || 'bolt',
+          on: r.is_active !== false && r.on !== false,
+          at: at
+        };
+      });
+      var drafts = db.items.filter(function (it) { return it && !it.sid; });
+      db.items = remote.concat(drafts);
+      save();
+      render();
+      return remote;
+    }).catch(function () { return []; });
+  }
   var pickedIcon = ICONS[0].id;
 
   function renderIconPicker() {
@@ -858,7 +883,7 @@
     document.querySelectorAll('#tabbar button').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-tab') === name);
     });
-    if (isList) { updateListTitle(); render(); }
+    if (isList) { updateListTitle(); render(); scPullOnline(); }
     window.scrollTo(0, 0);
   }
   document.querySelectorAll('#tabbar button').forEach(function (b) {
@@ -876,6 +901,7 @@
     setUTab(utab);
     updatePublishLabel();
     render();
+    scPullOnline();
   }
 
   /* ---------- 上传 / 编辑 ---------- */
